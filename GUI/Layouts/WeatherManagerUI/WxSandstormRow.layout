@@ -1,0 +1,192 @@
+FrameWidgetClass WxSandstormRow {
+ ignorepointer 0
+ clipchildren 1
+ position 0 0
+ size 1 64
+ hexactpos 1
+ vexactpos 1
+ hexactsize 0
+ vexactsize 1
+ {
+  PanelWidgetClass RowBg {
+   ignorepointer 1
+   clipchildren 1
+   color 0.106 0.118 0.133 0.9
+   position 0 2
+   size 1 60
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPFillRound
+  }
+  ImageWidgetClass ImgRow {
+   ignorepointer 1
+   color 0.604 0.627 0.651 1
+   position 12 0
+   size 24 24
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   image0 "set:vpp_icons image:tornado"
+   mode blend
+   "src alpha" 1
+   "stretch mode" stretch_w_h
+   filter 1
+  }
+  TextWidgetClass TxtStormLabel {
+   ignorepointer 1
+   clipchildren 1
+   color 1 1 1 1
+   position 46 8
+   size 260 22
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style None
+   text "#VSTR_WX_SANDSTORM"
+   font "gui/fonts/sdf_MetronLight72"
+   "bold text" 1
+   "exact text" 1
+   "exact text size" 15
+   "text valign" center
+  }
+  TextWidgetClass TxtStormStatus {
+   ignorepointer 1
+   clipchildren 1
+   color 0.604 0.627 0.651 1
+   position 46 32
+   size 0.4 18
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "exact text" 1
+   "exact text size" 12
+   "text valign" top
+  }
+  TextWidgetClass TxtStormFade {
+   ignorepointer 1
+   clipchildren 1
+   color 0.604 0.627 0.651 1
+   position 0.45 0
+   size 0.12 64
+   hexactpos 0
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text "#VSTR_WX_FADE"
+   font "gui/fonts/sdf_MetronLight72"
+   "bold text" 1
+   "exact text" 1
+   "exact text size" 13
+   "text valign" center
+  }
+  PanelWidgetClass FadeBox {
+   ignorepointer 0
+   color 1 1 1 1
+   position 0.57 0
+   size 110 30
+   hexactpos 0
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPInputPanel
+   valign center_ref
+   {
+    EditBoxWidgetClass EditFade {
+     ignorepointer 0
+     position 8 0
+     size 0.62 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style VPPInputBare
+     "no focus" 0
+     text ""
+     "exact text" 1
+     "exact text size" 15
+     font "gui/fonts/sdf_MetronLight24"
+    }
+    TextWidgetClass TxtFadeUnit {
+     ignorepointer 1
+     clipchildren 1
+     color 0.604 0.627 0.651 1
+     position 6 0
+     size 36 30
+     halign right_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     style None
+     text ""
+     font "gui/fonts/sdf_MetronLight72"
+     "exact text" 1
+     "exact text size" 12
+     "text halign" right
+     "text valign" center
+    }
+   }
+  }
+  ButtonWidgetClass BtnStorm {
+   ignorepointer 0
+   clipchildren 1
+   color 1 1 1 1
+   position 10 0
+   size 180 34
+   halign right_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPButton
+   "no focus" 1
+   valign center_ref
+   {
+    ImageWidgetClass ImgStorm {
+     ignorepointer 1
+     color 1 1 1 1
+     position 8 0
+     size 24 24
+     valign center_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     image0 "set:vpp_icons image:tornado"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     filter 1
+    }
+    TextWidgetClass TxtBtnStorm {
+     ignorepointer 1
+     clipchildren 1
+     color 1 1 1 1
+     position 38 0
+     size 134 34
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     style None
+     text "#VSTR_WX_START"
+     font "gui/fonts/sdf_MetronLight72"
+     "bold text" 1
+     "exact text" 1
+     "exact text size" 14
+     "text valign" center
+    }
+   }
+  }
+ }
+}

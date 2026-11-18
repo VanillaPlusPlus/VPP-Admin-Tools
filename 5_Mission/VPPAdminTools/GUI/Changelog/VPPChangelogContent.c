@@ -25,6 +25,19 @@ class VPPChangelogContent : Managed
 {
 	void Build(VPPChangelogBuilder b)
 	{
+		b.Section("1.9", "2026-11-18");
+		b.Changed("{orange}Weather Manager rebuilt{/}: every weather phenomenon in one place, with tabs for LIVE, PRESETS, SCHEDULE, SERVER DEFAULTS, TIME and HELP. Old weather and time presets are not carried over.");
+		b.Bullet("Three {orange}modes{/}: NATURAL (the map or cfgweather.xml decides), HOLD (the weather stays exactly as you set it) and DYNAMIC (random weather inside ranges you choose). The mode comes back after a restart.");
+		b.Bullet("{orange}LIVE{/}: overcast, fog, rain, snowfall, wind speed and direction (with a compass), lightning, volumetric fog and the sandstorm on maps that have them. Each row shows the current value, the target and the time to the next change.");
+		b.Bullet("New sliders with a live marker: drag, hold Shift for fine steps, use the mouse wheel or type the value. Open a row to set its own transition and hold, its rules and its DYNAMIC ranges.");
+		b.Bullet("Changes now take effect the first time: rain and snow get the clouds they need, the wind limit and the allowed ranges are raised when needed, and the map's own weather script cannot undo a change before its time is up. You get a message for every adjustment.");
+		b.Bullet("{orange}PRESETS{/}: built-in weather (clear, rain, thunderstorm, fog, snow, blizzard, sandstorm) and your own, saved from the current weather.");
+		b.Bullet("{orange}SCHEDULE{/}: run presets at set times on the real server clock, every day or on chosen weekdays.");
+		b.Bullet("{orange}SERVER DEFAULTS{/}: edit cfgweather.xml in game, with a backup, without touching its comments. Ranges can be copied to and from DYNAMIC mode.");
+		b.Bullet("{orange}TIME{/}: a game clock, quick times of day, exact date and time, time presets and an experimental time speed.");
+		b.Bullet("{orange}HELP{/}: ten topics explaining the modes, why a change may not show, and how restarts and cfgweather.xml affect the weather.");
+		b.Added("New permissions {yellow}WeatherManager:ChangeMode, EditDynamic, Schedule, EditServerDefaults{/}. Groups that could already apply weather, save presets or edit dynamic weather get the matching ones automatically.");
+		b.Gap();
 		b.Section("1.8.2", "2026-11-18");
 		b.Changed("{orange}Permissions Editor rebuilt{/}: a new layout with two tabs, GROUPS and HELP & GUIDE, and no more popup dialogs.");
 		b.Bullet("The group list shows each group's rank, members and permission count. Your own group is marked, and groups you cannot change show a shield.");

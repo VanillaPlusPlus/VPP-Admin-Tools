@@ -501,3 +501,21 @@ GROUPS (group rail + detail pane) and HELP & GUIDE (topic list + rich-text topic
   frames and applied through `VPPXEScale` (the window's Main is scaled).
 - **Online players** come from `PlayerListManager.PLAYERS_CLIENT` iterated directly (never `GetUsers()`: it copies
   the non-Managed `VPPUser` entries into a second owning array).
+
+### Weather Manager
+
+`5_Mission/.../SubMenus/MenuWeatherManager/` (+ `Classes/`) with layouts in `GUI/Layouts/WeatherManagerUI/`; server in
+`4_World/.../WeatherManager/` (`WeatherManager.c`, `VPPWeatherCfgFile.c`); shared data in `3_Game/VPPAdminTools/Weather/`.
+Tabs: LIVE, PRESETS, SCHEDULE, SERVER DEFAULTS, TIME.
+
+- **Modes** (server-owned, restored on boot): NATURAL (map script or cfgweather decides; applies last for transition +
+  hold), HOLD (`MissionWeather(false)` + `SetWeatherUpdateFreeze(true)`), DYNAMIC (VPP ranges + `MissionWeather(true)`).
+- **Prerequisites are the server's job**: rain/snow outside the overcast thresholds raise the overcast instantly (or
+  widen the thresholds when the admin set the sky), wind above the ceiling raises it, values outside the phenomenon
+  limits widen them; rain/snow are applied 1.5 s after the sky. Timed overrides are re-asserted every second because
+  the map scripts reset limits and rules on every weather change. The admin gets a toast for each adjustment.
+- **Custom slider** (`VPPWxSlider`, prefab `WxSlider.layout`): one or two handles, live "actual" marker, range band;
+  click/drag, Shift = fine, wheel = one step. Positions are fractions measured in screen px (no scale ratio needed).
+  Moving a slider drops focus from its value box without committing typed text.
+- Sections start collapsed; rows are prefabs in one GridSpacer (`Size To Content H 0`, horizontal scroll pinned to 0).
+- SERVER DEFAULTS edits `cfgweather.xml` through the XML Editor backup + safe write and only rewrites changed tags.

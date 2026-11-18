@@ -452,9 +452,129 @@ ImageSetClass {
    Size 64 64
    Flags 0
   }
+ ImageSetDefClass cloud {
+   Name "cloud"
+   Pos 128 576
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass cloud_rain {
+   Name "cloud_rain"
+   Pos 192 576
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass cloud_snow {
+   Name "cloud_snow"
+   Pos 256 576
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass cloud_fog {
+   Name "cloud_fog"
+   Pos 320 576
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass cloud_lightning {
+   Name "cloud_lightning"
+   Pos 384 576
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass wind {
+   Name "wind"
+   Pos 448 576
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass navigation_2 {
+   Name "navigation_2"
+   Pos 0 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass circle {
+   Name "circle"
+   Pos 64 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass compass {
+   Name "compass"
+   Pos 128 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass clock {
+   Name "clock"
+   Pos 192 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass calendar {
+   Name "calendar"
+   Pos 256 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass moon {
+   Name "moon"
+   Pos 320 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass sunrise {
+   Name "sunrise"
+   Pos 384 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass timer {
+   Name "timer"
+   Pos 448 640
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass tornado {
+   Name "tornado"
+   Pos 0 704
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass lock {
+   Name "lock"
+   Pos 64 704
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass sparkles {
+   Name "sparkles"
+   Pos 128 704
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass sliders_horizontal {
+   Name "sliders_horizontal"
+   Pos 192 704
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass waves {
+   Name "waves"
+   Pos 256 704
+   Size 64 64
+   Flags 0
+  }
+ ImageSetDefClass calendar_clock {
+   Name "calendar_clock"
+   Pos 320 704
+   Size 64 64
+   Flags 0
+  }
  ImageSetDefClass dot {
    Name "dot"
-   Pos 128 576
+   Pos 384 704
    Size 64 64
    Flags 0
   }

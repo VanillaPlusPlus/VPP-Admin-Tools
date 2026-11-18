@@ -92,6 +92,15 @@ class VPPATUIConstants
 
 	//Weather Manager
 	const static string MenuWeatherManager 			 = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/MenuWeatherManager.layout";
+	const static string WxSection = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxSection.layout";
+	const static string WxValueRow = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxValueRow.layout";
+	const static string WxSubRow = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxSubRow.layout";
+	const static string WxTimingRow = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxTimingRow.layout";
+	const static string WxSandstormRow = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxSandstormRow.layout";
+	const static string WxSlider = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxSlider.layout";
+	const static string WxPresetRow = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxPresetRow.layout";
+	const static string WxScheduleRow = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxScheduleRow.layout";
+	const static string WxTimePresetRow = "VPPAdminTools/GUI/Layouts/WeatherManagerUI/WxTimePresetRow.layout";
 	
 	//Teleport Manager
 	const static string MenuTeleportManager 		 = "VPPAdminTools/GUI/Layouts/TeleportManagerUI/MenuTeleportManager.layout";

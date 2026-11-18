@@ -1,0 +1,191 @@
+FrameWidgetClass WxTimingRow {
+ ignorepointer 0
+ clipchildren 1
+ position 0 0
+ size 1 40
+ hexactpos 1
+ vexactpos 1
+ hexactsize 0
+ vexactsize 1
+ {
+  PanelWidgetClass RowBg {
+   ignorepointer 1
+   clipchildren 1
+   color 0.086 0.094 0.106 0.85
+   position 0.03 1
+   size 0.97 38
+   hexactpos 0
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPFillRound
+  }
+  ImageWidgetClass ImgTiming {
+   ignorepointer 1
+   color 0.604 0.627 0.651 1
+   position 0.05 0
+   size 20 20
+   valign center_ref
+   hexactpos 0
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   image0 "set:vpp_icons image:timer"
+   mode blend
+   "src alpha" 1
+   "stretch mode" stretch_w_h
+   filter 1
+  }
+  TextWidgetClass TxtTimingTransition {
+   ignorepointer 1
+   clipchildren 1
+   color 0.604 0.627 0.651 1
+   position 0.09 0
+   size 0.18 40
+   hexactpos 0
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text "#VSTR_WX_ROW_TRANSITION"
+   font "gui/fonts/sdf_MetronLight72"
+   "bold text" 1
+   "exact text" 1
+   "exact text size" 13
+   "text valign" center
+  }
+  PanelWidgetClass TimingTransitionBox {
+   ignorepointer 0
+   color 1 1 1 1
+   position 0.27 0
+   size 110 28
+   hexactpos 0
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPInputPanel
+   valign center_ref
+   {
+    EditBoxWidgetClass EditRowTransition {
+     ignorepointer 0
+     position 8 0
+     size 0.62 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style VPPInputBare
+     "no focus" 0
+     text ""
+     "exact text" 1
+     "exact text size" 15
+     font "gui/fonts/sdf_MetronLight24"
+    }
+    TextWidgetClass TxtRowTransitionUnit {
+     ignorepointer 1
+     clipchildren 1
+     color 0.604 0.627 0.651 1
+     position 6 0
+     size 36 28
+     halign right_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     style None
+     text ""
+     font "gui/fonts/sdf_MetronLight72"
+     "exact text" 1
+     "exact text size" 12
+     "text halign" right
+     "text valign" center
+    }
+   }
+  }
+  TextWidgetClass TxtTimingHold {
+   ignorepointer 1
+   clipchildren 1
+   color 0.604 0.627 0.651 1
+   position 0.47 0
+   size 0.14 40
+   hexactpos 0
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text "#VSTR_WX_ROW_HOLD"
+   font "gui/fonts/sdf_MetronLight72"
+   "bold text" 1
+   "exact text" 1
+   "exact text size" 13
+   "text valign" center
+  }
+  PanelWidgetClass TimingHoldBox {
+   ignorepointer 0
+   color 1 1 1 1
+   position 0.61 0
+   size 110 28
+   hexactpos 0
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPInputPanel
+   valign center_ref
+   {
+    EditBoxWidgetClass EditRowHold {
+     ignorepointer 0
+     position 8 0
+     size 0.62 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style VPPInputBare
+     "no focus" 0
+     text ""
+     "exact text" 1
+     "exact text size" 15
+     font "gui/fonts/sdf_MetronLight24"
+    }
+    TextWidgetClass TxtRowHoldUnit {
+     ignorepointer 1
+     clipchildren 1
+     color 0.604 0.627 0.651 1
+     position 6 0
+     size 36 28
+     halign right_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     style None
+     text ""
+     font "gui/fonts/sdf_MetronLight72"
+     "exact text" 1
+     "exact text size" 12
+     "text halign" right
+     "text valign" center
+    }
+   }
+  }
+  TextWidgetClass TxtTimingHint {
+   ignorepointer 1
+   clipchildren 1
+   color 0.361 0.38 0.4 1
+   position 10 0
+   size 0.2 40
+   halign right_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text "#VSTR_WX_ROW_TIMING_HINT"
+   font "gui/fonts/sdf_MetronLight72"
+   "exact text" 1
+   "exact text size" 12
+   "text halign" right
+   "text valign" center
+  }
+ }
+}

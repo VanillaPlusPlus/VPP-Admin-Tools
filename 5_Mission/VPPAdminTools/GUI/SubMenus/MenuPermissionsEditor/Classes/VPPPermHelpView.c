@@ -46,6 +46,9 @@ class VPPPermHelpView : Managed
 	protected ref array<ref VPPPermHelpBlock> m_Blocks;
 	protected int m_Topic = -1;
 	protected int m_MeasureFrames;
+	protected int m_TopicCount;
+	protected string m_KeyPrefix;
+	protected ref array<ref array<string>> m_Specs;
 
 	void VPPPermHelpView(Widget root)
 	{
@@ -56,6 +59,8 @@ class VPPPermHelpView : Managed
 		m_NavIcon = new array<ImageWidget>;
 		m_Blocks = new array<ref VPPPermHelpBlock>;
 		m_Icons = {"circle_help", "shield_check", "key_round", "users", "crown", "shield", "user", "info"};
+		m_TopicCount = TOPICS;
+		m_KeyPrefix = "#VSTR_PE_HELP_T";
 		if (!m_Root)
 			return;
 
@@ -64,7 +69,30 @@ class VPPPermHelpView : Managed
 		m_TitleIcon = ImageWidget.Cast(m_Root.FindAnyWidget("ImgHelpTitle"));
 		m_TxtTitle = TextWidget.Cast(m_Root.FindAnyWidget("TxtHelpTitle"));
 		m_TxtSummary = TextWidget.Cast(m_Root.FindAnyWidget("TxtHelpSummary"));
-		for (int i = 0; i < TOPICS; i++)
+		FindNav();
+	}
+
+	//another menu reuses the view: its own key prefix, icons and topics ("KIND|#KEY" entries, see BuildFromSpec)
+	void Configure(string keyPrefix, array<string> icons, array<ref array<string>> specs)
+	{
+		m_KeyPrefix = keyPrefix;
+		m_Icons = icons;
+		m_Specs = specs;
+		m_TopicCount = specs.Count();
+		m_Topic = -1;
+		FindNav();
+	}
+
+	protected void FindNav()
+	{
+		m_NavButtons.Clear();
+		m_NavSel.Clear();
+		m_NavText.Clear();
+		m_NavIcon.Clear();
+		if (!m_Root)
+			return;
+
+		for (int i = 0; i < m_TopicCount; i++)
 		{
 			string index = i.ToString();
 			m_NavButtons.Insert(ButtonWidget.Cast(m_Root.FindAnyWidget("BtnHelpTopic" + index)));
@@ -102,7 +130,7 @@ class VPPPermHelpView : Managed
 	void ShowTopic(int topic)
 	{
 		m_Topic = topic;
-		for (int i = 0; i < TOPICS; i++)
+		for (int i = 0; i < m_TopicCount; i++)
 		{
 			bool active = i == topic;
 			Widget sel = m_NavSel.Get(i);
@@ -128,10 +156,10 @@ class VPPPermHelpView : Managed
 
 		string topicIndex = topic.ToString();
 		if (m_TxtTitle)
-			m_TxtTitle.SetText("#VSTR_PE_HELP_T" + topicIndex + "_TITLE");
+			m_TxtTitle.SetText(m_KeyPrefix + topicIndex + "_TITLE");
 
 		if (m_TxtSummary)
-			m_TxtSummary.SetText("#VSTR_PE_HELP_T" + topicIndex + "_SUM");
+			m_TxtSummary.SetText(m_KeyPrefix + topicIndex + "_SUM");
 
 		string icon = m_Icons.Get(topic);
 		VPPPermStyle.SetIcon(m_TitleIcon, icon);
@@ -173,8 +201,55 @@ class VPPPermHelpView : Managed
 		m_Blocks.Clear();
 	}
 
+	//spec entries: P = paragraph, B = bullet, H = heading, I = info, T = tip, W = warning, S<n> = numbered step n
+	protected void BuildFromSpec(array<string> spec)
+	{
+		foreach (string entry : spec)
+		{
+			int bar = entry.IndexOf("|");
+			if (bar < 1)
+				continue;
+
+			string code = entry.Substring(0, bar);
+			int keyLength = entry.Length() - bar - 1;
+			string key = entry.Substring(bar + 1, keyLength);
+			int kind = KIND_PARA;
+			int step = 0;
+			if (code == "B")
+				kind = KIND_BULLET;
+			else if (code == "H")
+				kind = KIND_HEADING;
+			else if (code == "I")
+				kind = KIND_INFO;
+			else if (code == "T")
+				kind = KIND_TIP;
+			else if (code == "W")
+				kind = KIND_WARN;
+			else if (code.IndexOf("S") == 0)
+			{
+				kind = KIND_STEP;
+				int numberLength = code.Length() - 1;
+				string number = code.Substring(1, numberLength);
+				step = number.ToInt();
+			}
+
+			AddBlock(kind, key, step);
+		}
+	}
+
 	protected void BuildTopic(int topic)
 	{
+		if (m_Specs)
+		{
+			if (topic >= 0 && topic < m_Specs.Count())
+			{
+				array<string> spec = m_Specs.Get(topic);
+				BuildFromSpec(spec);
+			}
+
+			return;
+		}
+
 		switch (topic)
 		{
 			case 0:

@@ -1,0 +1,261 @@
+FrameWidgetClass WxValueRow {
+ ignorepointer 0
+ clipchildren 1
+ position 0 0
+ size 1 64
+ hexactpos 1
+ vexactpos 1
+ hexactsize 0
+ vexactsize 1
+ {
+  PanelWidgetClass RowBg {
+   ignorepointer 1
+   clipchildren 1
+   color 0.106 0.118 0.133 0.9
+   position 0 2
+   size 1 60
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPFillRound
+  }
+  ImageWidgetClass ImgRow {
+   ignorepointer 1
+   color 0.604 0.627 0.651 1
+   position 12 0
+   size 24 24
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   image0 "set:vpp_icons image:cloud"
+   mode blend
+   "src alpha" 1
+   "stretch mode" stretch_w_h
+   filter 1
+  }
+  TextWidgetClass TxtRowLabel {
+   ignorepointer 1
+   clipchildren 1
+   color 1 1 1 1
+   position 46 8
+   size 220 22
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "bold text" 1
+   "exact text" 1
+   "exact text size" 15
+   "text valign" center
+  }
+  TextWidgetClass TxtRowSub {
+   ignorepointer 1
+   clipchildren 1
+   color 0.604 0.627 0.651 1
+   position 46 32
+   size 0.37 18
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "exact text" 1
+   "exact text size" 12
+   "text valign" top
+  }
+  TextWidgetClass TxtRowSubNarrow {
+   visible 0
+   ignorepointer 1
+   clipchildren 1
+   color 0.604 0.627 0.651 1
+   position 46 32
+   size 0.29 18
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "exact text" 1
+   "exact text size" 12
+   "text valign" top
+  }
+  FrameWidgetClass Compass {
+   visible 0
+   ignorepointer 0
+   clipchildren 1
+   position 0.355 0
+   size 52 52
+   hexactpos 0
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   valign center_ref
+   {
+    ImageWidgetClass ImgCompassRing {
+     ignorepointer 1
+     color 0.361 0.38 0.4 1
+     position 0 0
+     size 52 52
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     image0 "set:vpp_icons image:circle"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     filter 1
+    }
+    ImageWidgetClass ImgCompassArrow {
+     ignorepointer 1
+     color 0.91 0.639 0.239 1
+     position 14 14
+     size 24 24
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     image0 "set:vpp_icons image:navigation_2"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     filter 1
+    }
+    TextWidgetClass TxtCompassN {
+     ignorepointer 1
+     clipchildren 1
+     color 0.604 0.627 0.651 1
+     position 0 0
+     size 1 12
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 1
+     style None
+     text "N"
+     font "gui/fonts/sdf_MetronLight72"
+     "bold text" 1
+     "exact text" 1
+     "exact text size" 10
+     "text halign" center
+     "text valign" top
+    }
+   }
+  }
+  FrameWidgetClass SliderHost {
+   ignorepointer 0
+   clipchildren 0
+   position 0.44 0
+   size 0.34 28
+   hexactpos 0
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   valign center_ref
+  }
+  FrameWidgetClass SliderHostNarrow {
+   visible 0
+   ignorepointer 0
+   clipchildren 0
+   position 0.47 0
+   size 0.31 28
+   hexactpos 0
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   valign center_ref
+  }
+  PanelWidgetClass ValueBox {
+   ignorepointer 0
+   color 1 1 1 1
+   position 44 0
+   size 96 30
+   halign right_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPInputPanel
+   valign center_ref
+   {
+    EditBoxWidgetClass EditValue {
+     ignorepointer 0
+     position 8 0
+     size 0.62 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style VPPInputBare
+     "no focus" 0
+     text ""
+     "exact text" 1
+     "exact text size" 15
+     font "gui/fonts/sdf_MetronLight24"
+    }
+    TextWidgetClass TxtUnit {
+     ignorepointer 1
+     clipchildren 1
+     color 0.604 0.627 0.651 1
+     position 6 0
+     size 36 30
+     halign right_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     style None
+     text ""
+     font "gui/fonts/sdf_MetronLight72"
+     "exact text" 1
+     "exact text size" 12
+     "text halign" right
+     "text valign" center
+    }
+   }
+  }
+  ButtonWidgetClass BtnRowMore {
+   ignorepointer 0
+   clipchildren 1
+   color 1 1 1 1
+   position 6 0
+   size 30 30
+   halign right_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPButtonGhost
+   "no focus" 1
+   valign center_ref
+   {
+    ImageWidgetClass ImgRowMore {
+     ignorepointer 1
+     color 0.604 0.627 0.651 1
+     position 2 0
+     size 24 24
+     valign center_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     image0 "set:vpp_icons image:chevron_down"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     filter 1
+    }
+   }
+  }
+ }
+}

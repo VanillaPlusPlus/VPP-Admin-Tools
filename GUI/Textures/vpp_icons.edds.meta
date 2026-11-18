@@ -1,7 +1,5 @@
 MetaFileClass {
  Name "{2A1E55BF9BCBA247}VPPAdminTools/GUI/Textures/vpp_icons.edds"
- Author "desktop-scqak3t"
- ChangeDate -525994791
  Configurations {
   TGAResourceClass PC {
    SourceFile "vpp_icons.tga"

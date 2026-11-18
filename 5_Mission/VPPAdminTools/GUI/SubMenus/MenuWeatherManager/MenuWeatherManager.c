@@ -1,572 +1,683 @@
+/*
+	Weather Manager. LIVE tab: every weather phenomenon with live readouts, a mode rail (NATURAL / HOLD / DYNAMIC),
+	transition and hold defaults, APPLY for values and SAVE RULES for rules and dynamic ranges.
+*/
 class MenuWeatherManager extends AdminHudSubMenu
 {
-	private Widget 				 			m_WeatherPresetsDropDown;
-	private Widget 							m_TimePresetsDropDown;
-	
-	protected ref VPPDropDownMenu 	 		m_WeatherPresetsDropDownInstance;
-	protected ref VPPDropDownMenu			m_TimePresetsInstance;
-	
-	private SliderWidget m_SliderRain;
-	private EditBoxWidget m_RainRate;
-	private EditBoxWidget m_RainDur;
-	
-	private SliderWidget m_SliderOvercast;
-	private EditBoxWidget m_OvercastRate;
-	private EditBoxWidget m_OvercastDur;
-	
-	private SliderWidget m_SliderFog;
-	private EditBoxWidget m_FogRate;
-	private EditBoxWidget m_FogDur;
-	
-	private SliderWidget m_SliderWindForce;
-	
-	//World Time Input
-	private EditBoxWidget hourInput;
-	private EditBoxWidget minInput;
-	private EditBoxWidget dayInput;
-	private EditBoxWidget monthInput;
-	private EditBoxWidget yearInput;
-	//End
-		
-	//Display Data
-	private TextWidget weatherTime;
-	private TextWidget dateDisplay;
-	
-	private TextWidget rainDisplay;
-	private TextWidget overcastDisplay;
-	private TextWidget fogDisplay;
-	private TextWidget windDisplay;
-	//End
-	private ButtonWidget setDateButton;
-	private ButtonWidget setWeatherButton;
+	const static int TAB_LIVE = 0;
+	const static int TAB_PRESETS = 1;
+	const static int TAB_SCHEDULE = 2;
+	const static int TAB_DEFAULTS = 3;
+	const static int TAB_TIME = 4;
+	const static int TAB_HELP = 5;
+	const static float HEADER_H = 36.0;
+	const static float POLL_S = 2.0;
+	const static float DEFAULT_TRANSITION = 60;
+	const static float DEFAULT_HOLD_MIN = 30;
 
-	//Weather Saving
-	private EditBoxWidget weatherName;
-	private ButtonWidget  saveWeather;
-	private ButtonWidget  deleteWeather;
-	private ButtonWidget  applyWeatherPreset;
-	//end
-	
-	//Time Saving
-	private ButtonWidget   saveTime;
-	private ButtonWidget   deleteTime;
-	private ButtonWidget   applyTimePreset;
-	private CheckBoxWidget ChkBoxWorldOrCustom;
-	//end
-	
-	private ImageWidget    m_ImgInfoTimePreset;
-	private ImageWidget    m_ImgInfoWeatherPreset;
-	
-	private ref array<string> timePresetNames;
-	private ref array<string> weatherPresetNames;
-	
-	Input m_Controls = GetGame().GetInput();
-	
+	protected Widget m_HeaderTitle;
+	protected Widget m_ScaleProbe;
+	protected ButtonWidget m_BtnRefresh;
+	protected ref array<ButtonWidget> m_TabButtons;
+	protected ref array<Widget> m_Views;
+	protected TextWidget m_TxtModeChip;
+	protected TextWidget m_TxtListStatus;
+	protected ButtonWidget m_BtnModeNatural;
+	protected ButtonWidget m_BtnModeHold;
+	protected ButtonWidget m_BtnModeDynamic;
+	protected EditBoxWidget m_EditTransition;
+	protected EditBoxWidget m_EditHold;
+	protected Widget m_TxtHoldLabel;
+	protected Widget m_HoldBox;
+	protected Widget m_HoldChips;
+	protected Widget m_TxtHoldNote;
+	protected TextWidget m_TxtPending;
+	protected ButtonWidget m_BtnApply;
+	protected ButtonWidget m_BtnRevert;
+	protected ButtonWidget m_BtnSaveRules;
+	protected RichTextWidget m_TxtInfoCard;
+	protected ref VPPWxLiveView m_Live;
+	protected ref VPPWeatherState m_State;
+	protected int m_Tab;
+	protected float m_PollTimer;
+	protected float m_StateAge;
+	protected float m_DragH;
+	protected int m_FocusGuard;
+	protected ref VPPPermTextFit m_TextFit;
+	protected ref VPPWxPresetsView m_PresetsView;
+	protected ref VPPWxScheduleView m_ScheduleView;
+	protected ref VPPWxTimeView m_TimeView;
+	protected ref VPPWxDefaultsView m_DefaultsView;
+	protected ref VPPPermHelpView m_Help;
+
 	void MenuWeatherManager()
 	{
-		timePresetNames = new array<string>;
-		weatherPresetNames = new array<string>;
-		
-		GetRPCManager().VAddRPC("RPC_WeatherUI", "HandleTimeData", this, SingleplayerExecutionType.Client);
-		GetRPCManager().VAddRPC("RPC_WeatherUI", "HandleWeatherData", this, SingleplayerExecutionType.Client);
+		m_TabButtons = new array<ButtonWidget>;
+		m_Views = new array<Widget>;
+		GetRPCManager().VAddRPC("RPC_WeatherUI", "HandleState", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_WeatherUI", "HandleDefaults", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_WeatherUI", "HandleDefaultsResult", this, SingleplayerExecutionType.Client);
 	}
-	
+
 	override void OnCreate(Widget RootW)
 	{
 		super.OnCreate(RootW);
-		//System
-		M_SUB_WIDGET  = CreateWidgets(VPPATUIConstants.MenuWeatherManager);
+		M_SUB_WIDGET = CreateWidgets(VPPATUIConstants.MenuWeatherManager);
+		m_TitlePanel = M_SUB_WIDGET.FindAnyWidget("Header");
+		m_closeButton = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnClose"));
+		m_HeaderTitle = M_SUB_WIDGET.FindAnyWidget("HeaderTitle");
+		m_ScaleProbe = M_SUB_WIDGET.FindAnyWidget("ScaleProbe");
+		m_BtnRefresh = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnRefresh"));
+		m_TxtModeChip = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("TxtModeChip"));
+		m_TxtListStatus = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("TxtListStatus"));
+
+		AddTab("BtnTabLive", "ViewLive");
+		AddTab("BtnTabPresets", "ViewPresets");
+		AddTab("BtnTabSchedule", "ViewSchedule");
+		AddTab("BtnTabDefaults", "ViewDefaults");
+		AddTab("BtnTabTime", "ViewTime");
+		AddTab("BtnTabHelp", "ViewHelp");
+
+		m_BtnModeNatural = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnModeNatural"));
+		m_BtnModeHold = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnModeHold"));
+		m_BtnModeDynamic = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnModeDynamic"));
+		m_EditTransition = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditTransition"));
+		m_EditHold = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditHold"));
+		m_TxtHoldLabel = M_SUB_WIDGET.FindAnyWidget("TxtHoldLabel");
+		m_HoldBox = M_SUB_WIDGET.FindAnyWidget("HoldBox");
+		m_HoldChips = M_SUB_WIDGET.FindAnyWidget("HoChips");
+		m_TxtHoldNote = M_SUB_WIDGET.FindAnyWidget("TxtHoldNote");
+		m_TxtPending = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("TxtPending"));
+		m_BtnApply = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnApply"));
+		m_BtnRevert = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnRevert"));
+		m_BtnSaveRules = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnSaveRules"));
+		m_TxtInfoCard = RichTextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("TxtInfoCard"));
+		TextWidget transitionUnit = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("TxtTransitionUnit"));
+		TextWidget holdUnit = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("TxtHoldUnit"));
+		if (transitionUnit)
+			transitionUnit.SetText("s");
+
+		if (holdUnit)
+			holdUnit.SetText("min");
+
+		SetBoxNumber(m_EditTransition, DEFAULT_TRANSITION);
+		SetBoxNumber(m_EditHold, DEFAULT_HOLD_MIN);
+
+		RichTextWidget holdNote = RichTextWidget.Cast(m_TxtHoldNote);
+		if (holdNote)
+		{
+			string holdNoteText = VPPChangelogMarkup.ToRichText("#VSTR_WX_HOLD_NOTE");
+			holdNote.SetText(holdNoteText);
+		}
+
+		Widget spacer = M_SUB_WIDGET.FindAnyWidget("SpacerLive");
+		m_Live = new VPPWxLiveView(this, spacer);
+		m_PresetsView = new VPPWxPresetsView(this, M_SUB_WIDGET);
+		m_ScheduleView = new VPPWxScheduleView(this, M_SUB_WIDGET);
+		m_TimeView = new VPPWxTimeView(this, M_SUB_WIDGET);
+		m_DefaultsView = new VPPWxDefaultsView(this, M_SUB_WIDGET);
+		Widget helpRoot = M_SUB_WIDGET.FindAnyWidget("ViewHelp");
+		m_Help = new VPPPermHelpView(helpRoot);
+		array<string> helpIcons = VPPWxHelp.Icons();
+		array<ref array<string>> helpSpecs = VPPWxHelp.Specs();
+		m_Help.Configure("#VSTR_WX_HELP_T", helpIcons, helpSpecs);
 		M_SUB_WIDGET.SetHandler(this);
-		m_TitlePanel  = Widget.Cast( M_SUB_WIDGET.FindAnyWidget( "Header") );
-		m_closeButton = ButtonWidget.Cast( M_SUB_WIDGET.FindAnyWidget( "BtnClose") );
-		//End
-		
-		//Weather Changer
-		m_SliderRain = SliderWidget.Cast( M_SUB_WIDGET.FindAnyWidget("SliderRain"));
-		m_RainRate = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditRainRate"));
-		m_RainDur = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditRainDur"));
-		
-		//
-		m_SliderOvercast  = SliderWidget.Cast( M_SUB_WIDGET.FindAnyWidget("SliderOvercast"));
-		m_OvercastRate = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditOvercastRate"));
-		m_OvercastDur = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditOvercastDur"));
-		
-		//
-		m_SliderFog  	   = SliderWidget.Cast( M_SUB_WIDGET.FindAnyWidget("SliderFog") );
-		m_FogRate = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditFogRate"));
-		m_FogDur = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditFogDur"));
-		
-		//
-		m_SliderWindForce = SliderWidget.Cast( M_SUB_WIDGET.FindAnyWidget("SliderWindForce") );
-		//End
-				
-		//Time Changer
-		hourInput = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditHour"));
-		minInput = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditMinute"));
-		dayInput = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditDay"));
-		monthInput = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditMonth"));
-		yearInput = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditYear"));
-		
-		setDateButton = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnSetDate"));
-		setWeatherButton = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnSetWeather"));		
-		//End
-		
-		//Data Text Widgets
-		weatherTime = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("WeatherTimeInput"));
-		dateDisplay = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("WorldDateInput"));
-		
-		rainDisplay = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("RainValueInput"));
-		overcastDisplay = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("OverCastInput"));
-		fogDisplay = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("FogInput"));
-		windDisplay = TextWidget.Cast(M_SUB_WIDGET.FindAnyWidget("WindForceInput"));
-		//End
-		
-		//Preset Drop Downs
-		m_TimePresetsDropDown  = Widget.Cast( M_SUB_WIDGET.FindAnyWidget("TimePresetsDropDown") );
-		m_TimePresetsInstance = new VPPDropDownMenu( m_TimePresetsDropDown, "Time Presets" );
-		m_TimePresetsInstance.m_OnSelectItem.Insert( OnSelectTimePreset );
-		
-			
-		m_WeatherPresetsDropDown = Widget.Cast( M_SUB_WIDGET.FindAnyWidget("WeatherPresetsDropDown") );
-		m_WeatherPresetsDropDownInstance  = new VPPDropDownMenu( m_WeatherPresetsDropDown, "Weather Presets" );
-		m_WeatherPresetsDropDownInstance.m_OnSelectItem.Insert( OnSelectWeatherPreset );
-		//end
-		
-		//Preset Weather Saving, and Applying
-		weatherName = EditBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("EditPresetName"));
-		saveWeather = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnSaveWeatherPreset"));
-		deleteWeather = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnDeleteTimePreset"));
-		//End
-				
-		//TimePreset Saving, and Applying
-		saveTime = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnSaveTimePreset"));
-		deleteTime = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnDeleteWeatherPreset"));
-		applyTimePreset = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnApplyTimePreset"));
-		applyWeatherPreset = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget("BtnApplyWeatherPreset"));
-		ChkBoxWorldOrCustom = CheckBoxWidget.Cast(M_SUB_WIDGET.FindAnyWidget("ChkBoxWorldOrCustom"));
-		//end
-		
-		m_ImgInfoTimePreset    = ImageWidget.Cast(M_SUB_WIDGET.FindAnyWidget("ImgInfoTimePreset"));
-		ToolTipHandler toolTip;
-		m_ImgInfoTimePreset.GetScript(toolTip);
-		toolTip.SetTitle("#VSTR_TOOLTIP_TITLE");
-		toolTip.SetContentText("#VSTR_TOOLTIP_WEATHER_MNU");
-		
-		m_ImgInfoWeatherPreset = ImageWidget.Cast(M_SUB_WIDGET.FindAnyWidget("ImgInfoWeatherPreset"));
-		m_ImgInfoWeatherPreset.GetScript(toolTip);
-		toolTip.SetTitle("#VSTR_TOOLTIP_TITLE");
-		toolTip.SetContentText("#VSTR_TOOLTIP_WEATHER_PRST");
+		m_TextFit = new VPPPermTextFit();
+		m_TextFit.AddTree(M_SUB_WIDGET);
+
+
+		SetTab(TAB_LIVE);
+		RefreshMode();
+		OnPendingChanged();
 	}
-	
-	override void ShowSubMenu()
+
+	protected void AddTab(string buttonName, string viewName)
 	{
-		RequestTimeData();
-		RequestWeatherData();
-		
-		int year, month, day, hour, minute;
-		GetGame().GetWorld().GetDate(year, month, day, hour, minute);
-		
-		hourInput.SetText(hour.ToString());
-		minInput.SetText(minute.ToString());
-		dayInput.SetText(day.ToString());
-		monthInput.SetText(month.ToString());
-		yearInput.SetText(year.ToString());
-		
-		super.ShowSubMenu();
+		ButtonWidget tabButton = ButtonWidget.Cast(M_SUB_WIDGET.FindAnyWidget(buttonName));
+		Widget view = M_SUB_WIDGET.FindAnyWidget(viewName);
+		m_TabButtons.Insert(tabButton);
+		m_Views.Insert(view);
 	}
-	
-	void RequestTimeData()
+
+	protected void SetTab(int tab)
 	{
-		GetRPCManager().VSendRPC( "RPC_TimeManager", "SendToClient", null, true);
-	}
-	
-	void RequestWeatherData()
-	{
-		GetRPCManager().VSendRPC( "RPC_WeatherManager", "SendToClient", null, true);
-	}
-	
-	void HandleTimeData(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
-	{
-		if(type == CallType.Client)
+		m_Tab = tab;
+		m_FocusGuard = 10;
+		for (int index = 0; index < m_Views.Count(); index++)
 		{
-			Param1<array<string>> data;
-			
-			if(!ctx.Read(data)) return;
-			
-			array<string> input = data.param1;
-			
-			timePresetNames.Clear();
-			
-			foreach(string s : input)
-			{
-				timePresetNames.Insert(s);
-			}
-			
-			UpdateTimeSaves();
+			bool active = index == tab;
+			Widget view = m_Views.Get(index);
+			if (view)
+				view.Show(active);
+
+			ButtonWidget tabButton = m_TabButtons.Get(index);
+			if (!tabButton)
+				continue;
+
+			string buttonName = tabButton.GetName();
+			int suffixLength = buttonName.Length() - 3;
+			string suffix = buttonName.Substring(3, suffixLength);
+			Widget indicator = tabButton.FindAnyWidget("Ind" + suffix);
+			TextWidget label = TextWidget.Cast(tabButton.FindAnyWidget("Txt" + suffix));
+			if (indicator)
+				indicator.Show(active);
+
+			if (!label)
+				continue;
+
+			if (active)
+				label.SetColor(VPPWxStyle.TextPrimary());
+			else
+				label.SetColor(VPPWxStyle.TextSecondary());
 		}
+
+		if (tab == TAB_TIME && m_TimeView)
+			m_TimeView.OnShow();
+
+		if (tab == TAB_DEFAULTS && m_DefaultsView && !m_DefaultsView.IsDirty())
+			m_DefaultsView.Request();
+
+		if (tab == TAB_HELP && m_Help)
+			m_Help.EnsureTopic();
 	}
-	
-	void HandleWeatherData(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
+
+	void TrackText(Widget root)
 	{
-		if(type == CallType.Client)
-		{
-			Param1<array<string>> data;
-			if(!ctx.Read(data)) return;
-			
-			array<string> input = data.param1;
-			
-			weatherPresetNames.Clear();
-			foreach(string s : input)
-			{
-				weatherPresetNames.Insert(s);
-			}
-			
-			UpdateWeatherSaves();
-		}
+		if (m_TextFit)
+			m_TextFit.AddTree(root);
 	}
-	
-	void OnSelectTimePreset(int index)
+
+	override void OnMenuShow()
 	{
-		m_TimePresetsInstance.SetText(timePresetNames.Get(index));
-		m_TimePresetsInstance.Close();
+		super.OnMenuShow();
+		m_FocusGuard = 10;
+		RequestState();
 	}
-	
-	void OnSelectWeatherPreset(int index)
-	{
-		m_WeatherPresetsDropDownInstance.SetText(weatherPresetNames.Get(index));
-		m_WeatherPresetsDropDownInstance.Close();
-	}
-	
+
 	override void OnUpdate(float timeslice)
 	{
 		super.OnUpdate(timeslice);
-		float scrollState;
-		
-		if (IsSubMenuVisible() && M_SUB_WIDGET)
-		{
-			//Time and Date update
-			int year, month, day, hour, minute;
-			string formattedTime;
-			string formattedDate;
-			
-			GetGame().GetWorld().GetDate(year, month, day, hour, minute);
-			
-			if(minute >= 10)
-				formattedTime = hour.ToString() + ":" + minute.ToString();
-			else
-				formattedTime = hour.ToString() + ":" + "0" + minute.ToString();
-			
-			formattedDate = month.ToString() + "/" + day.ToString() + "/" + year.ToString();
-			
-			dateDisplay.SetText(formattedDate);
-			weatherTime.SetText(formattedTime);
-			
-			//Weather Update
-			Weather w = GetGame().GetWeather();
-			
-			int overcastInt = w.GetOvercast().GetActual() * 100;
-			int rainInt = w.GetRain().GetActual() * 100;
-			int fogInt = w.GetFog().GetActual() * 100;
-			
-			int windforce = (int) w.GetWindSpeed();
-			
-			overcastDisplay.SetText(overcastInt.ToString());
-			rainDisplay.SetText(rainInt.ToString());
-			fogDisplay.SetText(fogInt.ToString());
-			windDisplay.SetText(windforce.ToString());
+		if (!IsSubMenuVisible())
+			return;
 
-			
-			EditBoxWidget editWidget;
-			
-			if (Class.CastTo(editWidget,GetWidgetUnderCursor()))
-			{
-				scrollState   = m_Controls.LocalValue("UAPrevAction") - m_Controls.LocalValue("UANextAction");
-				if (scrollState > 0)
-				{
-					if (editWidget.GetText() != string.Empty && editWidget.GetText().ToInt() < 9999)
-						editWidget.SetText((editWidget.GetText().ToInt() + 1).ToString());
-					
-				}else if (scrollState < 0)
-				{
-					if (editWidget.GetText() != string.Empty && editWidget.GetText().ToInt() > 0)
-						editWidget.SetText((editWidget.GetText().ToInt() - 1).ToString());
-					
-				}
-			}
+		if (VPPXEScale.Measure(m_HeaderTitle, HEADER_H, m_ScaleProbe) && m_Help)
+			m_Help.ForceRemeasure();
+
+		if (m_Help && m_Tab == TAB_HELP)
+			m_Help.Update();
+
+		SyncDragHeader();
+		GuardInputFocus();
+		if (m_TextFit)
+			m_TextFit.Tick(timeslice);
+
+		m_StateAge += timeslice;
+		m_PollTimer += timeslice;
+		if (m_PollTimer >= POLL_S)
+		{
+			m_PollTimer = 0;
+			RequestState();
+		}
+
+		if (m_Live && m_Tab == TAB_LIVE)
+			m_Live.Update();
+
+		if (m_PresetsView)
+			m_PresetsView.Update();
+
+		if (m_ScheduleView)
+			m_ScheduleView.Update();
+
+		if (m_TimeView && m_Tab == TAB_TIME)
+			m_TimeView.Update();
+
+		if (m_DefaultsView && m_Tab == TAB_DEFAULTS)
+			m_DefaultsView.Update();
+	}
+
+	protected void SyncDragHeader()
+	{
+		if (!m_TitlePanel || !m_HeaderTitle)
+			return;
+
+		float titleW = 0;
+		float titleH = 0;
+		m_HeaderTitle.GetScreenSize(titleW, titleH);
+		if (titleH <= 1 || Math.AbsFloat(titleH - m_DragH) < 0.5)
+			return;
+
+		m_DragH = titleH;
+		m_TitlePanel.SetSize(0.72, titleH);
+	}
+
+	protected void GuardInputFocus()
+	{
+		if (m_FocusGuard <= 0)
+			return;
+
+		m_FocusGuard--;
+		Widget focused = GetFocus();
+		if (focused && focused.IsInherited(EditBoxWidget))
+			SetFocus(null);
+	}
+
+	//----------------------------------------------------------------- server state
+
+	protected void RequestState()
+	{
+		GetRPCManager().VSendRPC("RPC_WeatherManager", "RequestState", null, true);
+	}
+
+	void HandleState(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
+	{
+		if (type != CallType.Client)
+			return;
+
+		Param1<ref VPPWeatherState> data;
+		if (!ctx.Read(data) || !data.param1)
+			return;
+
+		m_State = data.param1;
+		m_StateAge = 0;
+		if (m_Live)
+			m_Live.ApplyState(m_State);
+
+		if (m_PresetsView)
+			m_PresetsView.ApplyState(m_State);
+
+		if (m_ScheduleView)
+			m_ScheduleView.ApplyState(m_State);
+
+		if (m_TimeView)
+			m_TimeView.ApplyState(m_State);
+
+		if (m_DefaultsView)
+			m_DefaultsView.SetState(m_State);
+
+		RefreshMode();
+		RefreshInfo();
+		OnPendingChanged();
+		ShowNotes(m_State.Notes);
+	}
+
+	void HandleDefaults(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
+	{
+		if (type != CallType.Client)
+			return;
+
+		Param1<ref VPPWeatherDefaults> data;
+		if (!ctx.Read(data) || !data.param1)
+			return;
+
+		if (m_DefaultsView)
+			m_DefaultsView.SetDefaults(data.param1);
+	}
+
+	void HandleDefaultsResult(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
+	{
+		if (type != CallType.Client)
+			return;
+
+		Param2<bool, string> data;
+		if (!ctx.Read(data))
+			return;
+
+		if (m_DefaultsView)
+			m_DefaultsView.OnSaveResult(data.param1, data.param2);
+	}
+
+	//what the server changed so an apply could take effect ("KEY;value;slot")
+	protected void ShowNotes(array<string> notes)
+	{
+		if (!notes)
+			return;
+
+		foreach (string note : notes)
+		{
+			array<string> parts = new array<string>;
+			note.Split(";", parts);
+			if (parts.Count() < 3)
+				continue;
+
+			string key = parts.Get(0);
+			float value = parts.Get(1).ToFloat();
+			int slot = parts.Get(2).ToInt();
+			string argument = VPPWxStyle.WithUnit(value, VPPWxStyle.FMT_PERCENT);
+			if (key == "AUTO_WINDMAX")
+				argument = VPPWxStyle.WithUnit(value, VPPWxStyle.FMT_SPEED);
+			else if (key == "AUTO_RANGE")
+				argument = Widget.TranslateString(PhenomenonNameKey(slot));
+
+			string format = Widget.TranslateString("#VSTR_WX_" + key);
+			string message = string.Format(format, argument);
+			GetVPPUIManager().DisplayNotification(message);
 		}
 	}
-	
+
+	protected string PhenomenonNameKey(int slot)
+	{
+		if (slot == VPPWeatherIds.OVERCAST)
+			return "#VSTR_WX_OVERCAST";
+
+		if (slot == VPPWeatherIds.FOG)
+			return "#VSTR_WX_FOG";
+
+		if (slot == VPPWeatherIds.RAIN)
+			return "#VSTR_WX_RAIN";
+
+		if (slot == VPPWeatherIds.SNOWFALL)
+			return "#VSTR_WX_SNOWFALL";
+
+		if (slot == VPPWeatherIds.WIND_DIR)
+			return "#VSTR_WX_WIND_DIR";
+
+		return "#VSTR_WX_WIND_SPEED";
+	}
+
+	//----------------------------------------------------------------- rail
+
+	protected void RefreshMode()
+	{
+		int mode = VPPWeatherIds.MODE_NATURAL;
+		if (m_State)
+			mode = m_State.Mode;
+
+		StyleModeButton(m_BtnModeNatural, "Natural", mode == VPPWeatherIds.MODE_NATURAL);
+		StyleModeButton(m_BtnModeHold, "Hold", mode == VPPWeatherIds.MODE_HOLD);
+		StyleModeButton(m_BtnModeDynamic, "Dynamic", mode == VPPWeatherIds.MODE_DYNAMIC);
+		bool hold = mode == VPPWeatherIds.MODE_HOLD;
+		if (m_TxtHoldLabel)
+			m_TxtHoldLabel.Show(!hold);
+
+		if (m_HoldBox)
+			m_HoldBox.Show(!hold);
+
+		if (m_HoldChips)
+			m_HoldChips.Show(!hold);
+
+		if (m_TxtHoldNote)
+			m_TxtHoldNote.Show(hold);
+
+		if (!m_TxtModeChip)
+			return;
+
+		string chipKey = "#VSTR_WX_MODE_NATURAL";
+		if (mode == VPPWeatherIds.MODE_HOLD)
+			chipKey = "#VSTR_WX_MODE_HOLD";
+		else if (mode == VPPWeatherIds.MODE_DYNAMIC)
+			chipKey = "#VSTR_WX_MODE_DYNAMIC";
+
+		m_TxtModeChip.SetText(chipKey);
+	}
+
+	protected void StyleModeButton(ButtonWidget modeButton, string suffix, bool active)
+	{
+		if (!modeButton)
+			return;
+
+		Widget selection = modeButton.FindAnyWidget("SelMode" + suffix);
+		ImageWidget icon = ImageWidget.Cast(modeButton.FindAnyWidget("ImgMode" + suffix));
+		if (selection)
+			selection.Show(active);
+
+		if (!icon)
+			return;
+
+		if (active)
+			icon.SetColor(VPPWxStyle.Accent());
+		else
+			icon.SetColor(VPPWxStyle.TextSecondary());
+	}
+
+	protected void RefreshInfo()
+	{
+		if (!m_State)
+			return;
+
+		if (m_TxtListStatus)
+		{
+			string worldFmt = Widget.TranslateString("#VSTR_WX_WORLD");
+			m_TxtListStatus.SetText(string.Format(worldFmt, m_State.WorldName));
+		}
+
+		if (!m_TxtInfoCard)
+			return;
+
+		string infoKey = "#VSTR_WX_INFO_NATURAL";
+		if (m_State.Mode == VPPWeatherIds.MODE_HOLD)
+			infoKey = "#VSTR_WX_INFO_HOLD";
+		else if (m_State.Mode == VPPWeatherIds.MODE_DYNAMIC)
+			infoKey = "#VSTR_WX_INFO_DYNAMIC";
+
+		string infoText = VPPChangelogMarkup.ToRichText(infoKey);
+		m_TxtInfoCard.SetText(infoText);
+	}
+
+	void OnPendingChanged()
+	{
+		int edits = 0;
+		bool ruleEdits = false;
+		if (m_Live)
+		{
+			edits = m_Live.CountValueEdits();
+			ruleEdits = m_Live.HasRuleEdits();
+		}
+
+		if (m_TxtPending)
+		{
+			string pending = "";
+			if (edits > 0)
+			{
+				string pendingFmt = Widget.TranslateString("#VSTR_WX_PENDING");
+				string editsText = edits.ToString();
+				pending = string.Format(pendingFmt, editsText);
+			}
+
+			m_TxtPending.SetText(pending);
+		}
+
+		if (m_BtnApply)
+			m_BtnApply.Enable(edits > 0);
+
+		if (m_BtnRevert)
+			m_BtnRevert.Enable(edits > 0 || ruleEdits);
+
+		if (m_BtnSaveRules)
+			m_BtnSaveRules.Show(ruleEdits);
+	}
+
+	protected void SetBoxNumber(EditBoxWidget box, float value)
+	{
+		if (!box)
+			return;
+
+		int whole = Math.Round(value);
+		box.SetText(whole.ToString());
+	}
+
+	protected float ReadBox(EditBoxWidget box, float fallback)
+	{
+		if (!box)
+			return fallback;
+
+		string typed = box.GetText();
+		string clean = typed.Trim();
+		clean.Replace(",", ".");
+		if (clean == "")
+			return fallback;
+
+		float value = clean.ToFloat();
+		if (value < 0)
+			return fallback;
+
+		return value;
+	}
+
+	//----------------------------------------------------------------- actions
+
+	protected void SendMode(int mode)
+	{
+		if (m_State && m_State.Mode == mode)
+			return;
+
+		GetRPCManager().VSendRPC("RPC_WeatherManager", "SetMode", new Param1<int>(mode), true);
+	}
+
+	protected void ApplyChanges()
+	{
+		if (!m_Live)
+			return;
+
+		float transition = ReadBox(m_EditTransition, DEFAULT_TRANSITION);
+		float holdMinutes = ReadBox(m_EditHold, DEFAULT_HOLD_MIN);
+		float holdSeconds = holdMinutes * 60;
+		VPPWeatherApply apply = m_Live.BuildApply(transition, holdSeconds);
+		if (!apply)
+			return;
+
+		GetRPCManager().VSendRPC("RPC_WeatherManager", "ApplyLive", new Param1<ref VPPWeatherApply>(apply), true);
+		m_Live.ClearValueEdits();
+		OnPendingChanged();
+		GetVPPUIManager().DisplayNotification("#VSTR_WX_APPLIED");
+	}
+
+	protected void SaveRules()
+	{
+		if (!m_Live || !m_Live.HasRuleEdits())
+			return;
+
+		int mode = m_Live.GetMode();
+		if (mode == VPPWeatherIds.MODE_DYNAMIC)
+		{
+			VPPWeatherProfile profile = m_Live.GetProfile();
+			GetRPCManager().VSendRPC("RPC_WeatherManager", "SaveDynamic", new Param1<ref VPPWeatherProfile>(profile), true);
+		}
+		else if (mode == VPPWeatherIds.MODE_HOLD)
+		{
+			VPPWeatherRules rules = m_Live.GetHoldRules();
+			GetRPCManager().VSendRPC("RPC_WeatherManager", "SaveHoldRules", new Param1<ref VPPWeatherRules>(rules), true);
+		}
+
+		m_Live.ClearRuleEdits();
+		OnPendingChanged();
+		GetVPPUIManager().DisplayNotification("#VSTR_WX_RULES_SAVED");
+	}
+
+	protected void Revert()
+	{
+		if (!m_Live)
+			return;
+
+		m_Live.ClearValueEdits();
+		m_Live.ClearRuleEdits();
+		if (m_State)
+			m_Live.ApplyState(m_State);
+
+		OnPendingChanged();
+		RequestState();
+	}
+
+	void SendSandstorm(bool start, float fade)
+	{
+		GetRPCManager().VSendRPC("RPC_WeatherManager", "SandstormControl", new Param2<bool, float>(start, fade), true);
+	}
+
 	override bool OnClick(Widget w, int x, int y, int button)
 	{
-		super.OnClick(w, x, y, button);
-		switch(w)
+		int tabIndex = m_TabButtons.Find(ButtonWidget.Cast(w));
+		if (tabIndex > -1)
 		{
-			case setDateButton:
-				ApplyDate();
-			break;
-			
-			case setWeatherButton:
-				ApplyWeather();
-			break;
-			
-			case saveWeather:
-				SaveWeather();
-			break;
-			
-			case deleteWeather:
-				DeleteWeather();
-			break;
-			
-			case saveTime:
-				SaveDate();
-			break;
-			
-			case deleteTime:
-				DeleteDate();
-			break;
-			
-			case applyTimePreset:
-				ApplyTimePreset();
-			break;
-			
-			case applyWeatherPreset:
-				ApplyWeatherPreset();
-			break;
+			SetTab(tabIndex);
+			return true;
 		}
+
+		if (w == m_BtnRefresh)
+		{
+			RequestState();
+			return true;
+		}
+
+		if (w == m_BtnModeNatural)
+		{
+			SendMode(VPPWeatherIds.MODE_NATURAL);
+			return true;
+		}
+
+		if (w == m_BtnModeHold)
+		{
+			SendMode(VPPWeatherIds.MODE_HOLD);
+			return true;
+		}
+
+		if (w == m_BtnModeDynamic)
+		{
+			SendMode(VPPWeatherIds.MODE_DYNAMIC);
+			return true;
+		}
+
+		if (w == m_BtnApply)
+		{
+			ApplyChanges();
+			return true;
+		}
+
+		if (w == m_BtnRevert)
+		{
+			Revert();
+			return true;
+		}
+
+		if (w == m_BtnSaveRules)
+		{
+			SaveRules();
+			return true;
+		}
+
+		if (HandleChip(w))
+			return true;
+
+		if (m_Tab == TAB_PRESETS && m_PresetsView && m_PresetsView.HandleClick(w, m_State))
+			return true;
+
+		if (m_Tab == TAB_SCHEDULE && m_ScheduleView && m_ScheduleView.HandleClick(w))
+			return true;
+
+		if (m_Tab == TAB_TIME && m_TimeView && m_TimeView.HandleClick(w))
+			return true;
+
+		if (m_Tab == TAB_DEFAULTS && m_DefaultsView && m_DefaultsView.HandleClick(w))
+			return true;
+
+		if (m_Tab == TAB_HELP && m_Help && m_Help.HandleClick(w))
+			return true;
+
+		return super.OnClick(w, x, y, button);
+	}
+
+	protected bool HandleChip(Widget w)
+	{
+		if (!w)
+			return false;
+
+		string chipName = w.GetName();
+		if (chipName.IndexOf("BtnTr") == 0)
+		{
+			int trLength = chipName.Length() - 5;
+			string trSeconds = chipName.Substring(5, trLength);
+			float transition = trSeconds.ToFloat();
+			SetBoxNumber(m_EditTransition, transition);
+			return true;
+		}
+
+		if (chipName.IndexOf("BtnHo") == 0)
+		{
+			int hoLength = chipName.Length() - 5;
+			string hoMinutes = chipName.Substring(5, hoLength);
+			float hold = hoMinutes.ToFloat();
+			SetBoxNumber(m_EditHold, hold);
+			return true;
+		}
+
 		return false;
-	}
-	
-	private void DeleteWeather()
-	{
-		string name = m_WeatherPresetsDropDownInstance.GetText();
-		
-		if(name == "Weather Presets")
-		{
-			GetVPPUIManager().DisplayError("#VSTR_TOOLTIP_SELECT_PRST_WEATHER");
-			return;
-		}
-		
-		if(weatherPresetNames.Find(name) < 0)
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_WEATHERSETTING");
-			return;
-		}
-		
-		weatherPresetNames.RemoveItem(name);
-		m_WeatherPresetsDropDownInstance.SetText("Weather Presets");
-
-		UpdateWeatherSaves();
-		GetRPCManager().VSendRPC( "RPC_WeatherManager", "RemoveWeatherSettingsFromServer", new Param1<string>(name), true );
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_DEL_WEATHER_PRST");
-	}
-	
-	private void SaveWeather()
-	{
-		string name = weatherName.GetText();
-		
-		if(name == string.Empty || name == "Enter Name")
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_INCRR_PRESET");
-			return;
-		}
-		
-		if(weatherPresetNames.Find(name) >= 0)
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_NAME_INUSE");
-			return;
-		}
-		
-		if(m_OvercastRate.GetText() == string.Empty || m_OvercastDur.GetText() == string.Empty || m_RainRate.GetText() == string.Empty || m_RainDur.GetText() == string.Empty || m_FogDur.GetText() == string.Empty || m_FogRate.GetText() == string.Empty)
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_INVALID_WEATHERDATA");
-			return;
-		}
-		
-		weatherPresetNames.Insert(name);
-		UpdateWeatherSaves();
-		
-		
-		array<float> overcast;
-		array<float> fog;
-		array<float> rain;
-		float wind;
-		
-		GetWeatherValues(overcast, fog, rain, wind);
-		
-		GetRPCManager().VSendRPC( "RPC_WeatherManager", "AddWeatherSettingToServer", new Param5<array<float>, array<float>, array<float>, float, string>(overcast, fog, rain, wind, name), true );
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_SAVING_WEATHER");
-	}
-	
-	private void ApplyWeather()
-	{
-		if(m_OvercastRate.GetText() == string.Empty || m_OvercastDur.GetText() == string.Empty || m_RainRate.GetText() == string.Empty || m_RainDur.GetText() == string.Empty || m_FogDur.GetText() == string.Empty || m_FogRate.GetText() == string.Empty)
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_INVALID_WEATHERDATA");
-			return;
-		}
-
-		array<float> overcast;
-		array<float> fog;
-		array<float> rain;
-		float wind;
-
-		GetWeatherValues(overcast, fog, rain, wind);
-
-		GetRPCManager().VSendRPC( "RPC_WeatherManager", "ApplyWeather", new Param4<array<float>, array<float>, array<float>, float>(overcast, fog, rain, wind), true );
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_APPLY_WEATHER");
-	}
-	
-	private void ApplyWeatherPreset()
-	{
-		string name = m_WeatherPresetsDropDownInstance.GetText();
-		
-		if(name == string.Empty || name == "Weather Presets")
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_WEATHER_SELECT_PRST");
-			return;
-		}
-		
-		GetRPCManager().VSendRPC( "RPC_WeatherManager", "ApplyPreset", new Param1<string>(name), true );
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_APPLY_WEATHERPREST");
-	}
-	
-	private void DeleteDate()
-	{
-		string name = m_TimePresetsInstance.GetText();
-		
-		if(name == "Time Presets")
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_SELECT_PRST_WEATHER_DEL");
-			return;
-		}
-		
-		if(timePresetNames.Find(name) < 0)
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_TIME_PRST");
-			return;
-		}
-		
-		m_TimePresetsInstance.SetText("Time Presets");
-		timePresetNames.RemoveItem(name);
-		GetRPCManager().VSendRPC( "RPC_TimeManager", "DeleteTimeSetting", new Param1<string>(name), true );
-		UpdateTimeSaves();
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_REMOVE_DATE_PRST");
-	}
-	
-	private void SaveDate()
-	{
-		int hour, min, day, month, year;
-		string name;
-		
-		if (ChkBoxWorldOrCustom.IsChecked())
-		{
-			GetGame().GetWorld().GetDate(year, month, day, hour, min);
-		}else{
-			year = yearInput.GetText().ToInt();
-			month = monthInput.GetText().ToInt();
-			day = dayInput.GetText().ToInt();
-			min = minInput.GetText().ToInt();
-			hour = hourInput.GetText().ToInt();
-			
-			if(yearInput.GetText() == string.Empty || monthInput.GetText() == string.Empty || dayInput.GetText() == string.Empty || minInput.GetText() == string.Empty || hourInput.GetText() == string.Empty)
-			{
-				GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_MISSING_DATE");
-				return;
-			}
-		}
-		
-		
-		if(min >= 10)
-			name = month.ToString() + "/" + day.ToString() + "/" + year.ToString() + " " + hour.ToString() + ":" + min.ToString();
-		else
-			name = month.ToString() + "/" + day.ToString() + "/" + year.ToString() + " " + hour.ToString() + ":0" +  min.ToString();
-	
-		if(timePresetNames.Find(name) >= 0)
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_DUPE_TIME_PRST");
-			return;
-		}
-		
-		timePresetNames.Insert(name);
-		UpdateTimeSaves();
-		
-		GetRPCManager().VSendRPC( "RPC_TimeManager", "SaveTimeSettings", new Param5<int, int, int, int, int>(month, day, year, min, hour), true );
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_SAVE_PRST_DATE");
-	}
-	
-	private void ApplyDate()
-	{
-		int hour, min, day, month, year;
-		string name;
-		
-		if(yearInput.GetText() == string.Empty || monthInput.GetText() == string.Empty || dayInput.GetText() == string.Empty || minInput.GetText() == string.Empty || hourInput.GetText() == string.Empty)
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_ERR_DATE_MISSING");
-			return;
-		}
-		
-		year = yearInput.GetText().ToInt();
-		month = monthInput.GetText().ToInt();
-		day = dayInput.GetText().ToInt();
-		min = minInput.GetText().ToInt();
-		hour = hourInput.GetText().ToInt();
-		
-		GetRPCManager().VSendRPC( "RPC_TimeManager", "ApplyDate", new Param5<int, int, int, int, int>(month, day, year, min, hour), true );
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_WTH_APPLYING");
-	}
-	
-	private void ApplyTimePreset()
-	{
-		string name = m_TimePresetsInstance.GetText();
-		
-		if(name == string.Empty || name == "Time Presets")
-		{
-			GetVPPUIManager().DisplayError("#VSTR_NOTIFY_SELECT_TIME_PRST");
-			return;
-		}
-		
-		GetRPCManager().VSendRPC( "RPC_TimeManager", "ApplyPreset", new Param1<string>(name), true );
-		GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_APPLY_TIME_PRST");
-	}
-	
-	private void DeleteTimePreset()
-	{
-		string name = m_TimePresetsInstance.GetText();
-		
-		if(timePresetNames.Find(name) >= 0)
-		{
-			GetRPCManager().VSendRPC( "RPC_TimeManager", "DeleteTimeSetting", new Param1<string>(name), true );
-		 	timePresetNames.Remove(timePresetNames.Find(name));
-			UpdateTimeSaves();
-			GetVPPUIManager().DisplayNotification("#VSTR_NOTIFY_UPDATED_TIME_PRST");
-		}
-	}
-	
-	private void UpdateTimeSaves()
-	{
-		m_TimePresetsInstance.RemoveAllElements();
-		
-		foreach(string s : timePresetNames)
-		{
-			m_TimePresetsInstance.AddElement(s);
-		}
-	}
-	
-	private void UpdateWeatherSaves()
-	{
-		m_WeatherPresetsDropDownInstance.RemoveAllElements();
-		
-		foreach(string s : weatherPresetNames)
-		{
-			m_WeatherPresetsDropDownInstance.AddElement(s);
-		}
-	}
-	
-	private void GetWeatherValues(out array<float> overcast, out array<float> fog, out array<float> rain, out float wind)
-	{
-		overcast = {(m_SliderOvercast.GetCurrent() / 100), (m_OvercastRate.GetText().ToFloat()), (m_OvercastDur.GetText().ToFloat())};
-		fog = {(m_SliderFog.GetCurrent() / 100), (m_FogRate.GetText().ToFloat()), (m_FogDur.GetText().ToFloat())};
-		rain = {(m_SliderRain.GetCurrent() / 100), (m_RainRate.GetText().ToFloat()), (m_RainDur.GetText().ToFloat())};
-		wind = m_SliderWindForce.GetCurrent() / 100;
 	}
 };

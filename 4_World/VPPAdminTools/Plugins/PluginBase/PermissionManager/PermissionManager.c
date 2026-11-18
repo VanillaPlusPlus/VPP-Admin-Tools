@@ -41,7 +41,7 @@ class PermissionManager extends ConfigurablePlugin
 		//Server Manager
 		AddPermissionType({ "MenuServerManager","ServerManager:RestartServer","ServerManager:LockServer","ServerManager:KickAllPlayers" });
 		//Weather Manager
-		AddPermissionType({ "MenuWeatherManager","WeatherManager:ApplyWeather","WeatherManager:ApplyTime","WeatherManager:SavePreset","WeatherManager:DeletePreset","WeatherManager:ApplyPreset","WeatherManager:ApplyTimePreset","WeatherManager:SaveTimePreset","WeatherManager:DeleteTimePreset" });
+		AddPermissionType({ "MenuWeatherManager","WeatherManager:ApplyWeather","WeatherManager:ChangeMode","WeatherManager:EditDynamic","WeatherManager:Schedule","WeatherManager:EditServerDefaults","WeatherManager:ApplyTime","WeatherManager:SavePreset","WeatherManager:DeletePreset","WeatherManager:ApplyPreset","WeatherManager:ApplyTimePreset","WeatherManager:SaveTimePreset","WeatherManager:DeleteTimePreset" });
 		//Object Manager
 		AddPermissionType({ "MenuObjectManager","MenuObjectManager:CreateNewSet","MenuObjectManager:UpdateSet","MenuObjectManager:DeleteSet","MenuObjectManager:EditSet" });
 		//Permissions Editor
@@ -116,6 +116,9 @@ class PermissionManager extends ConfigurablePlugin
 			MigrateXmlEditorPermissionsV3(xmleGroupsTrusted && !m_XmleGroupsDefaulted);
 			MigrateXmlEditorPermissionsV4(xmleGroupsTrusted && !m_XmleGroupsDefaulted);
 			MigrateWebhookPermissions(xmleGroupsTrusted && !m_XmleGroupsDefaulted);
+			MigrateWeatherPermissions(xmleGroupsTrusted && !m_XmleGroupsDefaulted);
+			MigrateWeatherSchedulePermission(xmleGroupsTrusted && !m_XmleGroupsDefaulted);
+			MigrateWeatherDefaultsPermission(xmleGroupsTrusted && !m_XmleGroupsDefaulted);
 		}
 	}
 	
@@ -954,6 +957,166 @@ class PermissionManager extends ConfigurablePlugin
 		}
 
 		GetSimpleLogger().Log(string.Format("[WebHooksManager] Permission migration v1 (EditTemplates, TestSend, ViewURL) done: %1 user group(s) updated", groupsUpdated));
+	}
+
+	// Weather modes (v1): groups that may apply weather also get ChangeMode and EditDynamic, once.
+	protected void MigrateWeatherPermissions(bool groupsTrusted)
+	{
+		string markerPath = "$profile:VPPAdminTools/Permissions/weather_perms_v1.txt";
+		if (FileExist(markerPath))
+		{
+			return;
+		}
+
+		if (!groupsTrusted || !m_UserGroups)
+		{
+			return;
+		}
+
+		array<string> added = {"WeatherManager:ChangeMode", "WeatherManager:EditDynamic"};
+		int groupsUpdated = 0;
+		foreach (UserGroup weatherGroup : m_UserGroups)
+		{
+			if (!weatherGroup)
+			{
+				continue;
+			}
+
+			array<string> perms = weatherGroup.GetPermissions();
+			if (!perms || perms.Find("WeatherManager:ApplyWeather") < 0)
+			{
+				continue;
+			}
+
+			bool changed = false;
+			foreach (string addedPerm : added)
+			{
+				if (perms.Find(addedPerm) < 0)
+				{
+					perms.Insert(addedPerm);
+					changed = true;
+				}
+			}
+
+			if (changed)
+			{
+				weatherGroup.SetPermissions(perms);
+				groupsUpdated++;
+			}
+		}
+
+		if (groupsUpdated > 0)
+		{
+			Save();
+		}
+
+		FileHandle marker = OpenFile(markerPath, FileMode.WRITE);
+		if (marker != 0)
+		{
+			FPrint(marker, "1");
+			CloseFile(marker);
+		}
+
+		string updatedText = groupsUpdated.ToString();
+		GetSimpleLogger().Log("[WeatherManager] Permission migration v1 (ChangeMode, EditDynamic) done: " + updatedText + " user group(s) updated");
+	}
+
+	// Weather scheduler (v2): groups that may save weather presets also get Schedule, once.
+	protected void MigrateWeatherSchedulePermission(bool groupsTrusted)
+	{
+		string markerPath = "$profile:VPPAdminTools/Permissions/weather_perms_v2.txt";
+		if (FileExist(markerPath))
+		{
+			return;
+		}
+
+		if (!groupsTrusted || !m_UserGroups)
+		{
+			return;
+		}
+
+		int groupsUpdated = 0;
+		foreach (UserGroup scheduleGroup : m_UserGroups)
+		{
+			if (!scheduleGroup)
+			{
+				continue;
+			}
+
+			array<string> perms = scheduleGroup.GetPermissions();
+			if (!perms || perms.Find("WeatherManager:SavePreset") < 0 || perms.Find("WeatherManager:Schedule") >= 0)
+			{
+				continue;
+			}
+
+			perms.Insert("WeatherManager:Schedule");
+			scheduleGroup.SetPermissions(perms);
+			groupsUpdated++;
+		}
+
+		if (groupsUpdated > 0)
+		{
+			Save();
+		}
+
+		FileHandle marker = OpenFile(markerPath, FileMode.WRITE);
+		if (marker != 0)
+		{
+			FPrint(marker, "1");
+			CloseFile(marker);
+		}
+
+		string updatedText = groupsUpdated.ToString();
+		GetSimpleLogger().Log("[WeatherManager] Permission migration v2 (Schedule) done: " + updatedText + " user group(s) updated");
+	}
+
+	// Weather server defaults (v3): groups that may edit dynamic weather also get EditServerDefaults, once.
+	protected void MigrateWeatherDefaultsPermission(bool groupsTrusted)
+	{
+		string markerPath = "$profile:VPPAdminTools/Permissions/weather_perms_v3.txt";
+		if (FileExist(markerPath))
+		{
+			return;
+		}
+
+		if (!groupsTrusted || !m_UserGroups)
+		{
+			return;
+		}
+
+		int groupsUpdated = 0;
+		foreach (UserGroup defaultsGroup : m_UserGroups)
+		{
+			if (!defaultsGroup)
+			{
+				continue;
+			}
+
+			array<string> perms = defaultsGroup.GetPermissions();
+			if (!perms || perms.Find("WeatherManager:EditDynamic") < 0 || perms.Find("WeatherManager:EditServerDefaults") >= 0)
+			{
+				continue;
+			}
+
+			perms.Insert("WeatherManager:EditServerDefaults");
+			defaultsGroup.SetPermissions(perms);
+			groupsUpdated++;
+		}
+
+		if (groupsUpdated > 0)
+		{
+			Save();
+		}
+
+		FileHandle marker = OpenFile(markerPath, FileMode.WRITE);
+		if (marker != 0)
+		{
+			FPrint(marker, "1");
+			CloseFile(marker);
+		}
+
+		string updatedText = groupsUpdated.ToString();
+		GetSimpleLogger().Log("[WeatherManager] Permission migration v3 (EditServerDefaults) done: " + updatedText + " user group(s) updated");
 	}
 
 	private void LoadCredentials()

@@ -26,7 +26,6 @@ modded class PluginManager
 			RegisterPlugin("AdminTools",					 false, 	true);
 			RegisterPlugin("ChatCommandManager",			 false, 	true);
 			RegisterPlugin("WeatherManager", 				 false,     true);
-			RegisterPlugin("TimeManager", 					 false,     true);
 			RegisterPlugin("PlayerManager", 				 false,     true);
 			RegisterPlugin("ServerManager", 				 false,     true);
 			RegisterPlugin("TeleportManager",				 false,		true);
