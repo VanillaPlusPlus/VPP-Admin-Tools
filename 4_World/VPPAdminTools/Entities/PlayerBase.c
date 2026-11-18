@@ -31,7 +31,7 @@ modded class PlayerBase
 		RegisterNetSyncVariableBool("hasUnlimitedAmmo");
 		RegisterNetSyncVariableBool("m_VPPATStreamLook");
 		RegisterNetSyncVariableFloat("m_VPlayerScale", 0.01, 100.0, 3);
-		GetRPCManager().AddRPC( "RPC_PlayerBase", "InvokeReload", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_PlayerBase", "InvokeReload", this, SingleplayerExecutionType.Client );
 	}
 
 	void ~PlayerBase()

@@ -121,10 +121,12 @@ class VPPATUIConstants
 
 	//Permissions Manager
 	const static string MenuPermissionsEditor 		 = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/MenuPermissionsEditor.layout";
-	const static string VPPPermissionBox 			 = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/VPPPermissionBox.layout";
-	const static string VPPUserBox 					 = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/VPPUserBox.layout";
-	const static string VPPUserGroupBox 			 = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/VPPUserGroupBox.layout";
-	const static string SettingsPopUp 				 = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/SettingsPopUp.layout";
+	const static string PermGroupRow             = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/PermGroupRow.layout";
+	const static string PermCategoryRow          = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/PermCategoryRow.layout";
+	const static string PermRow                  = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/PermRow.layout";
+	const static string PermMemberRow            = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/PermMemberRow.layout";
+	const static string PermPickRow              = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/PermPickRow.layout";
+	const static string PermHelpBlock            = "VPPAdminTools/GUI/Layouts/PermissionManagerUI/PermHelpBlock.layout";
 
 	//Objects builder
 	const static string MenuObjectManager 			 = "VPPAdminTools/GUI/Layouts/ObjectManagerUI/MenuObjectManager.layout";

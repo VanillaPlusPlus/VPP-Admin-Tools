@@ -15,11 +15,11 @@ class SpectateManager extends PluginBase
 		m_Recovery = new VPPSpectateRecovery();
 		m_DeathGracePrefs = new map<string, int>;
 
-		GetRPCManager().AddRPC( "RPC_SpectateManager", "RequestSpectate", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_SpectateManager", "RequestExitSpectate", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_SpectateManager", "RequestInitRetry", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_SpectateManager", "ClientReadyAck", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_SpectateManager", "SetDeathGrace", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_SpectateManager", "RequestSpectate", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_SpectateManager", "RequestExitSpectate", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_SpectateManager", "RequestInitRetry", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_SpectateManager", "ClientReadyAck", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_SpectateManager", "SetDeathGrace", this, SingeplayerExecutionType.Server );
 		//NOTE: the look stream arrives via the vanilla ENTITY RPC (PlayerBase.OnRPC
 		//-> RelayLookData), NOT the CF channel — the CF client->server path rejects
 		//RPCs from non-admin senders (no admin password)
@@ -155,6 +155,9 @@ class SpectateManager extends PluginBase
 
 		Param1<int> data;
 		if (!ctx.Read(data))
+			return;
+
+		if (!GetPermissionManager().VerifyPermission(sender.GetPlainId(), "PlayerManager:SpectatePlayer", "", false))
 			return;
 
 		int seconds = Math.Clamp(data.param1, 0, VPPSpectateConstants.DEATH_GRACE_MAX);

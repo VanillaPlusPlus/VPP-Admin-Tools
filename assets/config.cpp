@@ -23,7 +23,7 @@ class CfgMods
 		authorID="420420";
 		version="Version 1.0";
 		//In-game changelog update number (integer). Bump it when a new changelog section ships: the window opens with the toolbar again for every admin and their dont-show-again choice resets.
-		changelogVersion=4;
+		changelogVersion=5;
 		extra=0;
 		type="mod";
 		inputs="VPPAdminTools/data/modded_Inputs.xml";

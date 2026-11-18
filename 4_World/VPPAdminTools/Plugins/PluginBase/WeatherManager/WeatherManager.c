@@ -7,11 +7,11 @@ class WeatherManager : ConfigurablePlugin
 		JSONPATH = "$profile:VPPAdminTools/ConfigurablePlugins/WeatherManager/WeatherSettingsPresets.json";
 		weatherSettings = new array<ref WeatherSetting>;
 		
-		GetRPCManager().AddRPC("RPC_WeatherManager", "ApplyWeather", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WeatherManager", "AddWeatherSettingToServer", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WeatherManager", "RemoveWeatherSettingsFromServer", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WeatherManager", "SendToClient", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WeatherManager", "ApplyPreset", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WeatherManager", "ApplyWeather", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WeatherManager", "AddWeatherSettingToServer", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WeatherManager", "RemoveWeatherSettingsFromServer", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WeatherManager", "SendToClient", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WeatherManager", "ApplyPreset", this, SingleplayerExecutionType.Server);
 	}
 	
 	override void OnInit()

@@ -14,7 +14,7 @@ class CustomSubMenu extends AdminHudSubMenu
 	
 	void CustomSubMenu()
 	{
-		//GetRPCManager().AddRPC("RPC_MenuPlayerManager", "HandlePlayerStats", this, SingleplayerExecutionType.Client);
+		//GetRPCManager().VAddRPC("RPC_MenuPlayerManager", "HandlePlayerStats", this, SingleplayerExecutionType.Client);
 	}
 	
 	override void OnCreate(Widget RootW)

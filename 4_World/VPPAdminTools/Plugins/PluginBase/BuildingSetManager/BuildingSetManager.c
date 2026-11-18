@@ -20,14 +20,13 @@ class BuildingSetManager : ConfigurablePlugin
 		m_Journal.SetFolder(JSONPATH);
 
       /* RPCs */
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "GetBuildingSets", this, SingleplayerExecutionType.Server);
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "GetSetData", this, SingleplayerExecutionType.Server);
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "RemoteAddNewSet", this, SingleplayerExecutionType.Server);
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "RemoteUpdateSet", this, SingleplayerExecutionType.Server);
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "RemoteDeleteSet", this, SingleplayerExecutionType.Server);
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "RemoteSaveEdits", this, SingleplayerExecutionType.Server);
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "RemoteQuickDeleteObject", this, SingleplayerExecutionType.Server);
-      GetRPCManager().AddRPC("RPC_BuildingSetManager", "ExportSetToCode", this, SingleplayerExecutionType.Server);
+      GetRPCManager().VAddRPC("RPC_BuildingSetManager", "GetBuildingSets", this, SingleplayerExecutionType.Server);
+      GetRPCManager().VAddRPC("RPC_BuildingSetManager", "GetSetData", this, SingleplayerExecutionType.Server);
+      GetRPCManager().VAddRPC("RPC_BuildingSetManager", "RemoteAddNewSet", this, SingleplayerExecutionType.Server);
+      GetRPCManager().VAddRPC("RPC_BuildingSetManager", "RemoteUpdateSet", this, SingleplayerExecutionType.Server);
+      GetRPCManager().VAddRPC("RPC_BuildingSetManager", "RemoteDeleteSet", this, SingleplayerExecutionType.Server);
+      GetRPCManager().VAddRPC("RPC_BuildingSetManager", "RemoteSaveEdits", this, SingleplayerExecutionType.Server);
+      GetRPCManager().VAddRPC("RPC_BuildingSetManager", "ExportSetToCode", this, SingleplayerExecutionType.Server);
       //-------
    }
 
@@ -395,22 +394,15 @@ class BuildingSetManager : ConfigurablePlugin
 		}
 	}
 	
-	void RemoteQuickDeleteObject(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
-	{
-		Param1<Object> data;
-		if (!ctx.Read(data)) return;
-		
-		if (!GetPermissionManager().VerifyPermission(sender.GetPlainId(),"MenuObjectManager", "", false)) return;
-		
-		if (data.param1 != null)
-			GetGame().ObjectDelete(data.param1);
-	}
-	
 	void ExportSetToCode(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
 	{
+		if (type != CallType.Server || !sender) return;
+
 		Param1<string> data;
 		if (!ctx.Read(data)) return;
-		
+
+		if (!GetPermissionManager().VerifyPermission(sender.GetPlainId(),"MenuObjectManager", "", false)) return;
+
 		BuildingSet bset = GetBuildingSetByName(data.param1);
 		if (bset != null)
 		{

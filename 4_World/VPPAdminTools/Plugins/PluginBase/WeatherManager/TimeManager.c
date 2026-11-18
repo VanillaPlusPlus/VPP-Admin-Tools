@@ -7,11 +7,11 @@ class TimeManager : ConfigurablePlugin
 		JSONPATH = "$profile:VPPAdminTools/ConfigurablePlugins/TimeManager/TimeSettingsPresets.json";
 		timeSettings = new array<ref TimeSetting>;
 		
-		GetRPCManager().AddRPC("RPC_TimeManager", "SaveTimeSettings", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_TimeManager", "ApplyDate", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_TimeManager", "DeleteTimeSetting", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_TimeManager", "SendToClient", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_TimeManager", "ApplyPreset", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_TimeManager", "SaveTimeSettings", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_TimeManager", "ApplyDate", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_TimeManager", "DeleteTimeSetting", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_TimeManager", "SendToClient", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_TimeManager", "ApplyPreset", this, SingleplayerExecutionType.Server);
 	}
 	
 	override void OnInit()

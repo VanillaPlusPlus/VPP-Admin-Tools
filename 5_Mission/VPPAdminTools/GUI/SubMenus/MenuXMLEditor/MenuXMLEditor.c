@@ -250,12 +250,12 @@ class MenuXMLEditor extends AdminHudSubMenu
 		m_EventsTab = new VPPXEEventsTab(m_TabHosts[VPPXETab.EVENTS], this);
 		m_SpawnablesTab = new VPPXESpawnablesTab(m_TabHosts[VPPXETab.SPAWNABLES], this);
 
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnSession", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnProgress", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnActionResult", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnTypeIndexChunk", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnTypeDetails", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnSaveResult", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnSession", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnProgress", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnActionResult", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnTypeIndexChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnTypeDetails", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnSaveResult", this, SingleplayerExecutionType.Client);
 
 		SetupTooltips();
 		m_LastMainW = -1;

@@ -15,10 +15,15 @@ class PermissionManager extends ConfigurablePlugin
 	private ref array<string> 		  	  m_Permissions;
 	private ref array<ref UserGroup> 	  m_UserGroups;
 	protected bool m_XmleGroupsDefaulted;
-	
+	protected const int LOGIN_TRACE_INTERVAL_MS = 60000;
+	protected ref map<string,int> m_LoginTraceCounts;
+	protected ref map<string,int> m_LoginTraceTimes;
+
 	void PermissionManager()
 	{
 		m_PermissionLoader = new PermissionLoader();
+		m_LoginTraceCounts = new map<string,int>;
+		m_LoginTraceTimes = new map<string,int>;
 
 		m_UserGroups = new array<ref UserGroup>;
 		m_Permissions = new array<string>;
@@ -59,17 +64,17 @@ class PermissionManager extends ConfigurablePlugin
 		AddPermissionType({ "MenuCommandsConsole" });
 		
 		//-----RPC's-----
-		GetRPCManager().AddRPC("RPC_PermitManager", "AdminLogin", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermitManager", "VerifyButtonsPermission", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermitManager", "AdminLogin", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermitManager", "VerifyButtonsPermission", this, SingeplayerExecutionType.Server);
 		
-		GetRPCManager().AddRPC("RPC_PermissionManager","SendToClient", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermissionManager","RemoteCreateUserGroup", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermissionManager","RemoteDeleteUserGroup", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermissionManager","UpdateUserGroupPermLvl", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermissionManager","UpdateUserGroupSettings", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermissionManager","RemoteUpdateGroupPerms", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermissionManager","RemoteAddUsersToGroup", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PermissionManager","RemoteRemoveUserFromGroup", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","SendToClient", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","RemoteCreateUserGroup", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","RemoteDeleteUserGroup", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","UpdateUserGroupPermLvl", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","UpdateUserGroupSettings", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","RemoteUpdateGroupPerms", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","RemoteAddUsersToGroup", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PermissionManager","RemoteRemoveUserFromGroup", this, SingleplayerExecutionType.Server);
 		//---------------
 	}
 
@@ -137,12 +142,47 @@ class PermissionManager extends ConfigurablePlugin
 
 			//At this point, password matched. Check for a valid user group.
 			bool hasUsergrp = HasUserGroup(sender.GetPlainId());
-			if (hasUsergrp)
-				Print(string.Format("[Permissions Manager] Admin (%2) (%1) Successfully Logged in!", sender.GetPlainId(), sender.GetName()));
-			
         	GetRPCManager().VSendRPC( "RPC_MissionGameplay", "EnableToggles", new Param1<bool>(hasUsergrp), true, sender);
+			if (!hasUsergrp)
+			{
+				TraceUnexpectedLogin(sender);
+				return;
+			}
+
+			Print(string.Format("[Permissions Manager] Admin (%2) (%1) Successfully Logged in!", sender.GetPlainId(), sender.GetName()));
 			GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(sender.GetPlainId(), sender.GetName(), "[PermissionManager] User was authorized and password accepted."));
 		}
+	}
+
+	protected void TraceUnexpectedLogin(PlayerIdentity sender)
+	{
+		string plainId = sender.GetPlainId();
+		int attempts = 1;
+		if (m_LoginTraceCounts.Contains(plainId))
+			attempts = m_LoginTraceCounts.Get(plainId) + 1;
+
+		m_LoginTraceCounts.Set(plainId, attempts);
+
+		int now = GetGame().GetTime();
+		if (m_LoginTraceTimes.Contains(plainId) && now - m_LoginTraceTimes.Get(plainId) < LOGIN_TRACE_INTERVAL_MS)
+			return;
+
+		m_LoginTraceTimes.Set(plainId, now);
+
+		string playerName = sender.GetName();
+		string hashedId = sender.GetId();
+		int sessionId = sender.GetPlayerId();
+		string sessionText = sessionId.ToString();
+		string attemptsText = attempts.ToString();
+		string passwordState = "password verified";
+		if (g_Game.IsPasswordProtectionDisabled())
+			passwordState = "password protection disabled";
+
+		string logMsg = string.Format("[PermissionManager] [SECURITY] AdminLogin received from a player without a user group: \"%1\" (steamid=%2) (guid=%3) (session=%4) attempts=%5 (%6)", playerName, plainId, hashedId, sessionText, attemptsText, passwordState);
+		Print(logMsg);
+		GetSimpleLogger().Log(logMsg);
+		GetGame().AdminLog(logMsg);
+		GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(plainId, playerName, logMsg));
 	}
 
 	void VerifyButtonsPermission(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
@@ -192,6 +232,9 @@ class PermissionManager extends ConfigurablePlugin
 				return;
 			}
 		#endif
+			if (!VerifyPermission(sender.GetPlainId(), "MenuPermissionsEditor", "", false))
+				return;
+
 			if (data.param1 == 0){
 				GetRPCManager().VSendRPC( "RPC_PermissionMenu", "HandlePermissions", new Param1<ref array<string>>(m_Permissions), true, sender);
 				GetRPCManager().VSendRPC( "RPC_PermissionMenu", "HandleUserGroups", new Param1<ref array<ref UserGroup>>(m_UserGroups), true, sender);
@@ -216,7 +259,11 @@ class PermissionManager extends ConfigurablePlugin
 		{
 			if (!VerifyPermission(sender.GetPlainId(), "PermissionsEditor:CreateUserGroup")) return;
 
-			CreateUserGroup( data.param1, 0, {} );
+			int newLevel = 0;
+			if (!IsSuperAdmin(sender.GetPlainId()))
+				newLevel = GetUserPermLevel(sender.GetPlainId()) + 1;
+
+			CreateUserGroup( data.param1, newLevel, {} );
 			GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(sender.GetPlainId(), sender.GetName(), "[PermissionManager] Create User Group: " + data.param1));
 		}
 	}
@@ -232,6 +279,7 @@ class PermissionManager extends ConfigurablePlugin
 		if(type == CallType.Server)
 		{
 			if (!VerifyPermission(sender.GetPlainId(), "PermissionsEditor:DeleteUserGroup")) return;
+			if (!CanManageGroup(sender.GetPlainId(), GetUserGroupByName(data.param1))) return;
 
 			RemoveUserGroupByName(data.param1);
 			GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(sender.GetPlainId(), sender.GetName(), "[PermissionManager] Delete User Group: " + data.param1));
@@ -252,11 +300,17 @@ class PermissionManager extends ConfigurablePlugin
 
 			if (data.param1 > -1 && data.param2 != "")
 			{
+				if (!IsSuperAdmin(sender.GetPlainId()) && data.param1 <= GetUserPermLevel(sender.GetPlainId()))
+					return;
+
 				//Find group
 				foreach(UserGroup group : m_UserGroups)
 				{
 					if (group.GetGroupName() == data.param2)
 					{
+						if (!CanManageGroup(sender.GetPlainId(), group))
+							return;
+
 						group.SetPermissionLevel(data.param1);
 						Save();
 						string logMsg = string.Format("[PermissionManager] Group: (%1) Permission level was changed to: (%2) by: \"%3\" (steamid=%4)", group.GetGroupName(), data.param1, sender.GetName(), sender.GetPlainId());
@@ -287,6 +341,9 @@ class PermissionManager extends ConfigurablePlugin
 				{
 					if (group.GetGroupName() == data.param2)
 					{
+						if (!CanManageGroup(sender.GetPlainId(), group))
+							return;
+
 						group.SetForceSavedName(data.param1);
 						Save();
 						NotifyPlayer(sender.GetPlainId(),"#VSTR_UPDATED_PERM_SETTING"+ " : "+group.GetGroupName(),NotifyTypes.NOTIFY);
@@ -317,6 +374,9 @@ class PermissionManager extends ConfigurablePlugin
 			{
 				if (group.GetGroupName() == data.param2)
 				{
+					if (!CanManageGroup(sender.GetPlainId(), group) || !CanGrantPermissions(sender.GetPlainId(), group, tempData))
+						return;
+
 					group.SetPermissions(tempData);
 
 					string logMsg = string.Format("[PermissionManager] Group: (%1) Permissions updated by: \"%2\" (steamid=%3)", group.GetGroupName(), sender.GetName(), sender.GetPlainId());
@@ -348,11 +408,24 @@ class PermissionManager extends ConfigurablePlugin
 		if (type == CallType.Server)
 		{
 			if (!VerifyPermission(sender.GetPlainId(), "PermissionsEditor:AddUser")) return;
+			if (!CanManageGroup(sender.GetPlainId(), GetUserGroupByName(data.param2))) return;
 
 			foreach(string id, string name : tmp)
 			{
 				PlayerBase player;
 				string steam64 = ConvertGUIDToSteamID(id, player);
+				if (steam64 == "")
+					continue;
+
+				if (!IsSuperAdmin(sender.GetPlainId()))
+				{
+					if (steam64 == sender.GetPlainId())
+						continue;
+
+					UserGroup currentGroup = GetUserGroup(steam64);
+					if (currentGroup && !CanManageGroup(sender.GetPlainId(), currentGroup))
+						continue;
+				}
 
 				AddMembersToGroup(new VPPUser(name, steam64), data.param2, sender.GetPlainId());
 				GetSimpleLogger().Log(string.Format("[PermissionManager] Added \"%1\" (steamid=%2) to user group (%3) by: \"%4\" (steamid=%5)", name, steam64, data.param2, sender.GetName(), sender.GetPlainId()));
@@ -367,7 +440,7 @@ class PermissionManager extends ConfigurablePlugin
 				PlayerListManager.AddReceiver(identity);
 				PlayerListManager.SyncListToClient(identity);
 
-				GetRPCManager().SendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(true), true, identity);
+				GetRPCManager().VSendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(true), true, identity);
                 if (g_Game.IsPasswordProtectionDisabled())
                 {
                     GetRPCManager().VSendRPC("RPC_MissionGameplay", "EnableTogglesNonPassword", new Param1<bool>(true), true, identity);
@@ -399,6 +472,9 @@ class PermissionManager extends ConfigurablePlugin
 			{
 				if (group.FindUser(data.param1))
 				{
+					if (!CanManageGroup(sender.GetPlainId(), group))
+						return;
+
 					group.RemoveMembers(data.param1);
 					NotifyPlayer(sender.GetPlainId(),"#VSTR_PERMS_REMOVE_USER "+data.param1+" #VSTR_FROM_GROUP "+group.GetGroupName(),NotifyTypes.NOTIFY);
 
@@ -419,6 +495,7 @@ class PermissionManager extends ConfigurablePlugin
 				{
 					PlayerListManager.RemoveReceiver(identity);
 					GetRPCManager().VSendRPC("RPC_MissionGameplay", "EnableToggles", new Param1<bool>(false), true, identity);
+					GetRPCManager().VSendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(false), true, identity);
 				}
 			}
 		}
@@ -560,6 +637,7 @@ class PermissionManager extends ConfigurablePlugin
 					{
 						PlayerListManager.RemoveReceiver(identity);
 		   				GetRPCManager().VSendRPC( "RPC_MissionGameplay", "EnableToggles", new Param1<bool>(false), true, identity);
+		   				GetRPCManager().VSendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(false), true, identity);
 					}
 				}
 				m_UserGroups.RemoveItem(group);
@@ -1007,6 +1085,13 @@ class PermissionManager extends ConfigurablePlugin
 	
 	bool VerifyPermission(string id, string permissionName, string targetID = "", bool sendNotify = true)
 	{
+		if (targetID != "")
+		{
+			PlayerBase resolvedTarget = GetPlayerBaseByID(targetID);
+			if (resolvedTarget && resolvedTarget.VPlayerGetSteamId() != "")
+				targetID = resolvedTarget.VPlayerGetSteamId();
+		}
+
 		if (m_Permissions.Find(permissionName) <= -1) //Reject permission no matter what if wrong perm type was received.
 		{
 			GetSimpleLogger().Log(string.Format("[PermissionManager] (steamid=%1) Targeting: (himself), Unregistred/Unknown Permission type (%2) Rejected.", id, permissionName));
@@ -1109,6 +1194,76 @@ class PermissionManager extends ConfigurablePlugin
 		return hasPermission;
 	}
 	
+	bool VerifyPermissionOnObject(string id, string permissionName, Object obj, bool sendNotify = true)
+	{
+		PlayerBase owner = PlayerBase.Cast(obj);
+		EntityAI entity = EntityAI.Cast(obj);
+		if (!owner && entity)
+			owner = PlayerBase.Cast(entity.GetHierarchyRootPlayer());
+
+		if (owner && owner.VPlayerGetSteamId() != "")
+			return VerifyPermission(id, permissionName, owner.VPlayerGetSteamId(), sendNotify);
+
+		return VerifyPermission(id, permissionName, "", sendNotify);
+	}
+
+	UserGroup GetUserGroupByName(string groupName)
+	{
+		foreach(UserGroup group : m_UserGroups)
+		{
+			if (group && group.GetGroupName() == groupName)
+				return group;
+		}
+
+		return null;
+	}
+
+	int GetUserPermLevel(string id)
+	{
+		UserGroup group = GetUserGroup(id);
+		if (!group)
+			return int.MAX;
+
+		return group.GetPermissionLevel();
+	}
+
+	bool CanManageGroup(string id, UserGroup group)
+	{
+		if (!group)
+			return false;
+
+		if (IsSuperAdmin(id))
+			return true;
+
+		if (group.HasMember(id))
+			return false;
+
+		return GetUserPermLevel(id) < group.GetPermissionLevel();
+	}
+
+	bool CanGrantPermissions(string id, UserGroup group, array<string> perms)
+	{
+		if (IsSuperAdmin(id))
+			return true;
+
+		UserGroup own = GetUserGroup(id);
+		if (!own || !perms)
+			return false;
+
+		array<string> current = group.GetPermissions();
+		array<string> granted = own.GetPermissions();
+		foreach(string perm : perms)
+		{
+			if (current && current.Find(perm) > -1)
+				continue;
+
+			if (!granted || granted.Find(perm) <= -1)
+				return false;
+		}
+
+		return true;
+	}
+
 	void NotifyPlayer(string id,string msg, int type, float duration = 8.0)
 	{
 		PlayerIdentity identity = GetIdentityById(id);

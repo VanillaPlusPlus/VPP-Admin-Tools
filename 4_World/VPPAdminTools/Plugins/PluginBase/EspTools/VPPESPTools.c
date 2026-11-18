@@ -2,12 +2,12 @@ class VPPESPTools extends PluginBase
 {
 	void VPPESPTools()
 	{
-		GetRPCManager().AddRPC( "RPC_VPPESPTools", "DeleteItems", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_VPPESPTools", "ToggleESP", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_VPPESPTools", "RestPasscodeFence", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_VPPESPTools", "RetriveCodeFromObj", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_VPPESPTools", "ToggleMeshESP", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_VPPESPTools", "BringReturnObj", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_VPPESPTools", "DeleteItems", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_VPPESPTools", "ToggleESP", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_VPPESPTools", "RestPasscodeFence", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_VPPESPTools", "RetriveCodeFromObj", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_VPPESPTools", "ToggleMeshESP", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_VPPESPTools", "BringReturnObj", this, SingeplayerExecutionType.Server );
 	}
 	
 	void BringReturnObj(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
@@ -23,7 +23,10 @@ class VPPESPTools extends PluginBase
 
 			if (!data.param1)
 				return;
-			
+
+			if (!GetPermissionManager().VerifyPermissionOnObject(sender.GetPlainId(), "EspToolsMenu", data.param1))
+				return;
+
 			string logMessage = "Teleport object " + data.param1.GetDisplayName() + " to position: " + data.param2;
 			GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(sender.GetPlainId(), sender.GetName(), logMessage));
 			
@@ -61,8 +64,13 @@ class VPPESPTools extends PluginBase
 			GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(sender.GetPlainId(), sender.GetName(), "Deleted Objects Using ESP tools: total:[" + copyArray.Count() +"]"));
 			foreach(Object obj : copyArray)
 			{
-				if (obj != null)
-					GetGame().ObjectDelete(obj);
+				if (obj == null)
+					continue;
+
+				if (!GetPermissionManager().VerifyPermissionOnObject(sender.GetPlainId(), "EspToolsMenu:DeleteObjects", obj, false))
+					continue;
+
+				GetGame().ObjectDelete(obj);
 			}
 			GetPermissionManager().NotifyPlayer(sender.GetPlainId(),"Successfully Deleted ["+copyArray.Count()+"] item(s)!",NotifyTypes.NOTIFY);
 			GetSimpleLogger().Log(string.Format("\"%1\" (steamid=%2) deleted objects using ESP", sender.GetName(), sender.GetPlainId()));

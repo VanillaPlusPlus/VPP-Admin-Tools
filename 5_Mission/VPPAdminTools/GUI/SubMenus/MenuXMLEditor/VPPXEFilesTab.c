@@ -98,7 +98,7 @@ class VPPXEFilesTab : ScriptedWidgetEventHandler
 		m_TxtIssuesCount.SetText("");
 		m_TxtIssuesHint.SetText(Tr("#VSTR_XMLE_ISS_HINT"));
 
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnIssuesChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnIssuesChunk", this, SingleplayerExecutionType.Client);
 	}
 
 	protected void BindWidgets()

@@ -92,9 +92,9 @@ class MenuPlayerManager extends AdminHudSubMenu
 	
 	void MenuPlayerManager()
 	{
-		GetRPCManager().AddRPC("RPC_MenuPlayerManager", "HandlePlayerStats", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuPlayerManager", "SetPlayerCount", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuPlayerManager", "HandlePlayerModifiers", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuPlayerManager", "HandlePlayerStats", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuPlayerManager", "SetPlayerCount", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuPlayerManager", "HandlePlayerModifiers", this, SingleplayerExecutionType.Client);
 		
 		m_DataGrids       = new array<ref CustomGridSpacer>;
 		m_PlayerEntries   = new array<ref VPPPlayerEntry>;

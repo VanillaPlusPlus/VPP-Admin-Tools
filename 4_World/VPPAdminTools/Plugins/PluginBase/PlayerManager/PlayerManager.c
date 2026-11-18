@@ -3,28 +3,28 @@ class PlayerManager extends PluginBase
 	void PlayerManager()
 	{
 		/* RPCs */
-		GetRPCManager().AddRPC("RPC_PlayerManager", "GetPlayerStats", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "MakePlayerVomit", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "GetPlayerStatsGroup", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "RequestInvisibility", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "ToggleGodmode", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "SendMessage", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "SetPlayerStats", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "HealPlayers", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "KillPlayers", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "SpectatePlayer", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "TeleportHandle", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "KickPlayer", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "BanPlayer", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "GiveGodmode", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "GiveUnlimitedAmmo", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "FreezePlayers", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "ChangePlayerScale", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "GetPlayerCount", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "StopBleedingPlayers", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "ClearInventory", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "GetPlayerModifiers", this, SingeplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_PlayerManager", "SetPlayerModifier", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "GetPlayerStats", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "MakePlayerVomit", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "GetPlayerStatsGroup", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "RequestInvisibility", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "ToggleGodmode", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "SendMessage", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "SetPlayerStats", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "HealPlayers", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "KillPlayers", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "SpectatePlayer", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "TeleportHandle", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "KickPlayer", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "BanPlayer", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "GiveGodmode", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "GiveUnlimitedAmmo", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "FreezePlayers", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "ChangePlayerScale", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "GetPlayerCount", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "StopBleedingPlayers", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "ClearInventory", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "GetPlayerModifiers", this, SingeplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_PlayerManager", "SetPlayerModifier", this, SingeplayerExecutionType.Server);
 	}
 	
 	private string BoolToFlag(bool state)
@@ -123,6 +123,9 @@ class PlayerManager extends PluginBase
 			{
 				if (GetPermissionManager().VerifyPermission(sender.GetPlainId(),"PlayerManager:BanPlayer",tgId))
 				{
+					if (!GetPermissionManager().GetPlayerBaseByID(tgId))
+						continue;
+
 					BanDuration banDuration = GetBansManager().GetCurrentTimeStamp();
 					string banAuthorDetails = string.Format("%1|%2",sender.GetName(),sender.GetPlainId());
 					banDuration.Permanent = true;
@@ -191,6 +194,9 @@ class PlayerManager extends PluginBase
 					break;
 
 					case VPPAT_TeleportType.RETURN:
+						if (!GetPermissionManager().VerifyPermission(sender.GetPlainId(),"PlayerManager:TeleportPlayerTo",targetId))
+							return;
+
 						GetTeleportManager().ReturnPlayer(GetPermissionManager().GetPlayerBaseByID(targetId), sender.GetPlainId());
 					break;
 				}
@@ -719,7 +725,7 @@ class PlayerManager extends PluginBase
 			foreach(int id : ids)
 			{
 				PlayerBase pb = GetPermissionManager().GetPlayerBaseBySessionID(id);
-				if (pb != NULL)
+				if (pb != NULL && GetPermissionManager().VerifyPermission(sender.GetPlainId(), "PlayerManager:SetPlayerInvisible", pb.VPlayerGetSteamId()))
 				{
 					pb.VPPSetInvisibility(!pb.InvisibilityStatus());
 

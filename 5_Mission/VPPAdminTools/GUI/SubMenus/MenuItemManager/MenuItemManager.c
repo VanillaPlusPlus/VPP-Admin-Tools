@@ -96,7 +96,7 @@ class MenuItemManager extends AdminHudSubMenu
 		m_PresetItemData = new array<ref PresetItemData>;
 
 		/* RPCs */
-		GetRPCManager().AddRPC("RPC_MenuItemManager", "HandleData", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuItemManager", "HandleData", this, SingleplayerExecutionType.Client);
 		//-------
 	}
 

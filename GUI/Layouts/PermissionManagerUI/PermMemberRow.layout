@@ -1,0 +1,211 @@
+FrameWidgetClass MemberRow {
+ ignorepointer 0
+ clipchildren 1
+ position 0 0
+ size 1 46
+ hexactpos 1
+ vexactpos 1
+ hexactsize 0
+ vexactsize 1
+ {
+  PanelWidgetClass RowBg {
+   ignorepointer 1
+   clipchildren 1
+   color 0.106 0.118 0.133 0.9
+   position 0 1
+   size 1 44
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPFillRound
+  }
+  ImageWidgetClass ImgMember {
+   ignorepointer 1
+   color 0.604 0.627 0.651 1
+   position 6 0
+   size 28 28
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   image0 "set:vpp_icons image:user"
+   mode blend
+   "src alpha" 1
+   "stretch mode" stretch_w_h
+   filter 1
+  }
+  ImageWidgetClass ImgOnline {
+   visible 0
+   ignorepointer 1
+   color 0.298 0.686 0.314 1
+   position 24 28
+   size 8 8
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   image0 "set:vpp_icons image:dot"
+   mode blend
+   "src alpha" 1
+   "stretch mode" stretch_w_h
+   filter 1
+  }
+  TextWidgetClass TxtMemberName {
+   ignorepointer 1
+   clipchildren 1
+   color 1 1 1 1
+   position 40 6
+   size 0.45 20
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "bold text" 1
+   "exact text" 1
+   "exact text size" 15
+   "text valign" center
+  }
+  TextWidgetClass TxtMemberId {
+   ignorepointer 1
+   clipchildren 1
+   color 0.361 0.38 0.4 1
+   position 40 26
+   size 0.45 14
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "exact text" 1
+   "exact text size" 12
+   "text valign" center
+  }
+  PanelWidgetClass ChipMemberYou {
+   visible 0
+   ignorepointer 1
+   clipchildren 1
+   color 0.239 0.49 0.839 0.16
+   position 308 0
+   size 60 18
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPFillRound
+   {
+    TextWidgetClass TxtMemberYou {
+     ignorepointer 1
+     clipchildren 1
+     color 0.376 0.62 0.922 1
+     position 0 0
+     size 1 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style None
+     text "#VSTR_PE_CHIP_YOU"
+     font "gui/fonts/sdf_MetronLight72"
+     "bold text" 1
+     "exact text" 1
+     "exact text size" 10
+     "text halign" center
+     "text valign" center
+    }
+   }
+  }
+  ButtonWidgetClass BtnCopyId {
+   ignorepointer 0
+   clipchildren 1
+   color 1 1 1 1
+   position 266 0
+   size 34 28
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPButtonGhost
+   "no focus" 1
+   {
+    ImageWidgetClass ImgCopyId {
+     ignorepointer 1
+     color 0.604 0.627 0.651 1
+     position 4 0
+     size 24 24
+     valign center_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     image0 "set:vpp_icons image:copy"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     filter 1
+    }
+   }
+  }
+  ButtonWidgetClass BtnRemoveMember {
+   ignorepointer 0
+   clipchildren 1
+   color 1 1 1 1
+   position 8 0
+   size 250 28
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPButtonDanger
+   "no focus" 1
+   {
+    ImageWidgetClass ImgRemoveMember {
+     ignorepointer 1
+     color 1 1 1 1
+     position 6 0
+     size 24 24
+     valign center_ref
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     image0 "set:vpp_icons image:user_minus"
+     mode blend
+     "src alpha" 1
+     "stretch mode" stretch_w_h
+     filter 1
+    }
+    TextWidgetClass TxtRemoveMember {
+     ignorepointer 1
+     clipchildren 1
+     color 1 1 1 1
+     position 34 0
+     size 204 28
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     style None
+     text "#VSTR_PE_REMOVE"
+     font "gui/fonts/sdf_MetronLight72"
+     "bold text" 1
+     "exact text" 1
+     "exact text size" 13
+     "text valign" center
+    }
+   }
+  }
+ }
+}

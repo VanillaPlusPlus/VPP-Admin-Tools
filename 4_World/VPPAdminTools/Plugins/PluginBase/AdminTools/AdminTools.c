@@ -3,11 +3,11 @@ class AdminTools extends PluginBase
 	void AdminTools()
 	{
 		//---RPC's-----
-		//GetRPCManager().AddRPC( "RPC_AdminTools", "AttachTo", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_AdminTools", "DeleteObject", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_AdminTools", "ToggleFreeCam", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_AdminTools", "RepairVehicles", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_AdminTools", "HealRepairTarget", this, SingeplayerExecutionType.Server );
+		//GetRPCManager().VAddRPC( "RPC_AdminTools", "AttachTo", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_AdminTools", "DeleteObject", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_AdminTools", "ToggleFreeCam", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_AdminTools", "RepairVehicles", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_AdminTools", "HealRepairTarget", this, SingeplayerExecutionType.Server );
 		//-------------
 	}
 
@@ -15,10 +15,12 @@ class AdminTools extends PluginBase
     {
         if (type == CallType.Server)
         {
-			if (!GetPermissionManager().VerifyPermission(sender.GetPlainId(), "DeleteObjectAtCrosshair")) return;
-            
+			if (!sender || !GetPermissionManager().VerifyPermission(sender.GetPlainId(), "DeleteObjectAtCrosshair")) return;
+
             if (target)
             {
+				if (!GetPermissionManager().VerifyPermissionOnObject(sender.GetPlainId(), "DeleteObjectAtCrosshair", target)) return;
+
             	GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(sender.GetPlainId(), sender.GetName(), "[AdminTools] Deleted Object @ crosshair: "  + target.GetType()));
                 GetSimpleLogger().Log(string.Format("\"%1\" (steamid=%2) deleted object \"%3\" (pos=%4)", sender.GetName(), sender.GetPlainId(), target.GetType(), target.GetPosition().ToString()));
                 GetGame().ObjectDelete(target);

@@ -465,3 +465,39 @@ one big surface on the right, and the controls in narrow strips.
   | Live scan | `activity` |
   | Delete live selection / delete all live | `trash_2` / `package_x` |
   | Snapshot / pin backup | `folder_plus` / `pin` |
+
+### Permissions Editor
+
+`5_Mission/.../SubMenus/MenuPermissionsEditor/` with layouts in `GUI/Layouts/PermissionManagerUI/`. Two tabs:
+GROUPS (group rail + detail pane) and HELP & GUIDE (topic list + rich-text topic page).
+
+- **No dialogs.** Group creation is an inline input in the rail (`+` or Enter), the rank is a `[-] [n] [+]`
+  stepper, and destructive actions (delete group, remove member) are two-step buttons: the first click turns the
+  label into `#VSTR_PE_CONFIRM_CLICK` for `VPPPermStyle.CONFIRM_MS`, the second click acts.
+- **One save bar.** Rank, permission and setting edits stay local (`m_EditPerms`, `m_EditLevel`, `m_EditForce`)
+  until SAVE CHANGES sends the matching RPCs; DISCARD reloads the group. Switching groups with unsaved edits is
+  blocked with a toast. Member changes are immediate.
+- **Rank rules mirrored on the client** (same rules as `PermissionManager.CanManageGroup` /
+  `CanGrantPermissions`): groups at or above the admin's rank and their own group open read-only (orange info
+  strip, shield in the rail), permissions the admin does not hold show a key and cannot be ticked, the rank
+  stepper stops one below the admin's rank. Super admin = in no group.
+- **Permission catalog** (`VPPPermCatalog`): categories come from the permission prefix (`Menu` prefix and
+  `Menu` suffix stripped; hotkey permissions share `General`), known categories map to
+  `#VSTR_PE_CAT_<ID>` / `_DESC`, unknown ones (other mods) are split CamelCase at the end. A permission
+  without `:` is the tool's MENU ACCESS. `SENSITIVE` chips come from a fixed list in the catalog.
+- **Rows** are prefab + handler classes in `VPPPermRows.c`; each row reports to the menu and never keeps
+  state. Lists are `GridSpacer` (Columns 1) inside `VPPScroll`, rows `size 1 <h>` with `hexactsize 0`.
+- **Categories start folded.** The menu stores only the categories the user folded or opened; while a search is
+  typed, untouched categories open so their matches show. Category icons are the admin HUD icons of the tool
+  (`VPPAdminHud.GetButtonImage(<menu permission>)`, so other mods' menus get theirs too); categories without a HUD
+  button keep a `vpp_icons` glyph.
+- **Labels never clip:** `VPPPermTextFit` walks the menu and every row for single-line `TextWidget`s (rich text
+  excluded) and shrinks any whose text is wider than its box (measured in screen px, so the scale ratio does not
+  matter). A shrunk label goes back to its own size when its text changes.
+- **Icons are 24px inline / 28px headers, always even sizes on even positions** (the 64px atlas cells look rough at 16-22px). The window drag strip
+  (`Header`, outside the scaled Main) is resized each frame to the title bar's real height.
+- **Help topics** (`VPPPermHelpView`): blocks from `PermHelpBlock.layout` (paragraph, bullet, numbered step,
+  heading, info/tip/warning callout) with changelog colour markup; heights are line count x 22 measured for 60
+  frames and applied through `VPPXEScale` (the window's Main is scaled).
+- **Online players** come from `PlayerListManager.PLAYERS_CLIENT` iterated directly (never `GetUsers()`: it copies
+  the non-Managed `VPPUser` entries into a second owning array).

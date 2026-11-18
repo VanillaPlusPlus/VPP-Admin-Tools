@@ -76,14 +76,14 @@ class MenuWebHooks extends AdminHudSubMenu
 		m_ListSel = -1;
 		m_PendingRow = -1;
 		m_Tab = TAB_EVENTS;
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "PopulateList", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "OnAccess", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "OnWebhookSaved", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "OnStats", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "OnTemplate", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "OnTemplateCheck", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "OnTestResult", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuWebHooks", "OnTemplatesReloaded", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "PopulateList", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "OnAccess", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "OnWebhookSaved", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "OnStats", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "OnTemplate", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "OnTemplateCheck", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "OnTestResult", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuWebHooks", "OnTemplatesReloaded", this, SingleplayerExecutionType.Client);
 	}
 
 	override void OnCreate(Widget RootW)

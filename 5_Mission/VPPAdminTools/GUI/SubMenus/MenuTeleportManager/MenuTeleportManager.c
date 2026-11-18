@@ -51,8 +51,8 @@ class MenuTeleportManager extends AdminHudSubMenu
 	void MenuTeleportManager()
 	{
 		/*RPCs*/
-		GetRPCManager().AddRPC( "RPC_MenuTeleportManager", "HandleData", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC( "RPC_MenuTeleportManager", "UpdateMap", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC( "RPC_MenuTeleportManager", "HandleData", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC( "RPC_MenuTeleportManager", "UpdateMap", this, SingleplayerExecutionType.Client);
 		/*-----*/
 
 		m_Entries      = new array<ref TeleportEntry>;

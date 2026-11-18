@@ -25,6 +25,18 @@ class VPPChangelogContent : Managed
 {
 	void Build(VPPChangelogBuilder b)
 	{
+		b.Section("1.8.2", "2026-11-18");
+		b.Changed("{orange}Permissions Editor rebuilt{/}: a new layout with two tabs, GROUPS and HELP & GUIDE, and no more popup dialogs.");
+		b.Bullet("The group list shows each group's rank, members and permission count. Your own group is marked, and groups you cannot change show a shield.");
+		b.Bullet("Create a group by typing its name above the list and pressing {orange}+{/} or Enter. Change the rank with the {orange}-{/} and {orange}+{/} buttons (0 is the highest).");
+		b.Bullet("{orange}Permissions{/} are grouped by tool, with the same icons as the admin toolbar. Groups start folded; click one to open it, or tick it to grant or remove all of it.");
+		b.Bullet("Search, a GRANTED and NOT GRANTED filter, and GRANT SHOWN and REMOVE SHOWN buttons. Each permission has a readable name with its key underneath, and tags for {yellow}MENU ACCESS{/} and {red}SENSITIVE{/} ones.");
+		b.Bullet("{orange}Members{/}: online status, copy Steam ID, and ADD PLAYERS to pick online players from a list inside the menu.");
+		b.Bullet("{orange}Settings{/}: Force saved name, with an explanation, and deleting the group.");
+		b.Bullet("Rank, permission and setting edits wait for {green}SAVE CHANGES{/}; DISCARD undoes them. Deleting a group or removing a member asks for a second click to confirm.");
+		b.Bullet("Groups at or above your own rank open read-only and say why, and permissions you do not have yourself show a key and cannot be ticked.");
+		b.Added("{orange}HELP & GUIDE{/} tab in the Permissions Editor: eight short topics on groups, ranks, permissions, members, super admins and troubleshooting.");
+		b.Gap();
 		b.Section("1.8.1", "2026-10-29");
 		b.Fixed("Infected and animals could change size on their own after 1.8.");
 		b.Removed("{orange}Set scale{/} for animals, infected and buildings. It now works on players and AI only. Scale saved in building sets is not affected.");

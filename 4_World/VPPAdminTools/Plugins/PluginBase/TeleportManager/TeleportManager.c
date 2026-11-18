@@ -8,14 +8,14 @@ class TeleportManager : ConfigurablePlugin
 	void TeleportManager()
 	{
 		/*RPCs*/
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "GetData", this);
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "RemoteTeleportPlayers", this);
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "RemoteRemovePreset", this);
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "AddNewPreset", this);
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "EditPreset", this);
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "GetPlayerPositions", this);
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "TeleportToPosition", this);
-		GetRPCManager().AddRPC( "RPC_TeleportManager", "TeleportEntity", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "GetData", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "RemoteTeleportPlayers", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "RemoteRemovePreset", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "AddNewPreset", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "EditPreset", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "GetPlayerPositions", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "TeleportToPosition", this);
+		GetRPCManager().VAddRPC( "RPC_TeleportManager", "TeleportEntity", this);
 		/*-----*/
 		
 		m_TeleportLocations = new array<ref VPPTeleportLocation>;
@@ -367,9 +367,15 @@ class TeleportManager : ConfigurablePlugin
 				
 				foreach(string id : ids)
 				{
-					if(GetPermissionManager().VerifyPermission(senderId, "TeleportManager:TPPlayers"))
+					if(GetPermissionManager().VerifyPermission(senderId, "TeleportManager:TPPlayers", id))
 					{
 						PlayerBase targetPlayer = GetPermissionManager().GetPlayerBaseByID(id);
+						if (!targetPlayer)
+							continue;
+
+						if (targetPlayer.VPlayerGetSteamId() == senderId && !GetPermissionManager().VerifyPermission(senderId, "TeleportManager:TPSelf"))
+							continue;
+
 						
 						if (data.param3 != Vector(0,0,0) && data.param2 == "")
 							TeleportToPoint({data.param3[0].ToString(),data.param3[1].ToString(),data.param3[2].ToString()}, targetPlayer, senderId);
@@ -498,6 +504,9 @@ class TeleportManager : ConfigurablePlugin
 
 			if (target)
 			{
+				if(!GetPermissionManager().VerifyPermissionOnObject(sender.GetPlainId(), "TeleportManager:TeleportEntity", target))
+					return;
+
 				Transport veh;
 				if (Class.CastTo(veh, target))
 				{

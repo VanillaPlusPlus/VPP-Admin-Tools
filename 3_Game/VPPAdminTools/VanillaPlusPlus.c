@@ -260,8 +260,8 @@ modded class DayZGame
 	//Register early RPCs after game is running.
 	void RegisterRPCs()
 	{
-		GetRPCManager().AddRPC( "RPC_MissionGameplay", "KickClientHandle", this, SingleplayerExecutionType.Client );
-		GetRPCManager().AddRPC( "RPC_MissionGameplay", "GetConnectedSession", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_MissionGameplay", "KickClientHandle", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_MissionGameplay", "GetConnectedSession", this, SingleplayerExecutionType.Client );
 	}
 	
 	void KickClientHandle( CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target )

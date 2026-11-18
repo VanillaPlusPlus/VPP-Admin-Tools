@@ -53,8 +53,8 @@ class MenuObjectManager extends AdminHudSubMenu
 	void MenuObjectManager()
 	{
 		/* RPCs */
-		GetRPCManager().AddRPC("RPC_MenuObjectManager", "HandleData", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuObjectManager", "HandleSetsData", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuObjectManager", "HandleData", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuObjectManager", "HandleSetsData", this, SingleplayerExecutionType.Client);
 		//-------
 		
 		m_DataGrids 	  	 = new array<ref CustomGridSpacer>;

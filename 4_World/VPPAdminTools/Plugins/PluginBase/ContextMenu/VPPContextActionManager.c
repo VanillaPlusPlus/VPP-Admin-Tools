@@ -56,17 +56,17 @@ class VPPContextActionManager extends PluginBase
 			//before PermissionManager.OnInit builds the default group on first run
 			RegisterServerPermissions();
 
-			GetRPCManager().AddRPC("RPC_VPPContextMenu", "ExecuteAction", this, SingleplayerExecutionType.Server);
-			GetRPCManager().AddRPC("RPC_VPPContextMenu", "RequestState", this, SingleplayerExecutionType.Server);
-			GetRPCManager().AddRPC("RPC_VPPContextMenu", "RequestPermissions", this, SingleplayerExecutionType.Server);
+			GetRPCManager().VAddRPC("RPC_VPPContextMenu", "ExecuteAction", this, SingleplayerExecutionType.Server);
+			GetRPCManager().VAddRPC("RPC_VPPContextMenu", "RequestState", this, SingleplayerExecutionType.Server);
+			GetRPCManager().VAddRPC("RPC_VPPContextMenu", "RequestPermissions", this, SingleplayerExecutionType.Server);
 		}
 
 		if (!GetGame().IsDedicatedServer())
 		{
-			GetRPCManager().AddRPC("RPC_VPPContextMenuClient", "HandleResult", this, SingleplayerExecutionType.Client);
-			GetRPCManager().AddRPC("RPC_VPPContextMenuClient", "HandleState", this, SingleplayerExecutionType.Client);
-			GetRPCManager().AddRPC("RPC_VPPContextMenuClient", "HandlePermissions", this, SingleplayerExecutionType.Client);
-			GetRPCManager().AddRPC("RPC_VPPContextMenuClient", "SyncMagazineAmmo", this, SingleplayerExecutionType.Client);
+			GetRPCManager().VAddRPC("RPC_VPPContextMenuClient", "HandleResult", this, SingleplayerExecutionType.Client);
+			GetRPCManager().VAddRPC("RPC_VPPContextMenuClient", "HandleState", this, SingleplayerExecutionType.Client);
+			GetRPCManager().VAddRPC("RPC_VPPContextMenuClient", "HandlePermissions", this, SingleplayerExecutionType.Client);
+			GetRPCManager().VAddRPC("RPC_VPPContextMenuClient", "SyncMagazineAmmo", this, SingleplayerExecutionType.Client);
 		}
 
 		int actionCount = m_Actions.Count();
@@ -1104,8 +1104,7 @@ class VPPContextActionManager extends PluginBase
 		SendResult(sender, seq, actionId, result);
 	}
 
-	//GetPlayerBaseByID also matches the HASHED id, and VerifyPermission skips the level check for a
-	//hashed target: an id that resolves to an online player must be that player's steam64
+	//an id that resolves to an online player must be that player's steam64
 	protected bool IsCanonicalPlayerId(PermissionManager pm, string playerId)
 	{
 		if (playerId == "")

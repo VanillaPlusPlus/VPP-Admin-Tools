@@ -34,14 +34,6 @@ class ConfirmationEventHandler extends ScriptedWidgetEventHandler
 				}
 			}
 			
-			if (m_CallBackClass.ClassName() == "UserBoxTemplate" || m_CallBackClass.ClassName() == "UserGroupTemplate" || m_CallBackClass.ClassName() == "MenuPermissionsEditor")
-			{
-				//Disable scroll widgets (stupid bug with scroll widget)
-				VPPAdminHud rootMenu = VPPAdminHud.Cast(GetVPPUIManager().GetMenuByType(VPPAdminHud));
-				MenuPermissionsEditor.Cast(rootMenu.GetSubMenuByType(MenuPermissionsEditor)).HideScrollWidgets(true);
-			}
-			
-
 			m_diagBox = GetVPPUIManager().CreateDialogBox(m_Parent);
 			m_diagBox.InitDiagBox(m_DiagType,m_Title,m_Message,this);
 			if (m_allowChars) m_diagBox.AllowCharInput();

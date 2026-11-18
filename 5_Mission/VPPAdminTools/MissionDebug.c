@@ -9,7 +9,7 @@ class VPPDebugMission: MissionGameplay
 	override void OnInit()
 	{
 		super.OnInit();
-		GetRPCManager().SendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(true), true, NULL);//Pretend this is sent from server
+		GetRPCManager().VSendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(true), true, NULL);//Pretend this is sent from server
 		SpawnPlayer();
 	}
 

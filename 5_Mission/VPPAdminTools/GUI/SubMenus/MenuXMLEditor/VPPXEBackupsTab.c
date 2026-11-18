@@ -128,8 +128,8 @@ class VPPXEBackupsTab : ScriptedWidgetEventHandler
 		UpdateModeButtons();
 		UpdateButtons();
 
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnBackupList", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnBackupDiff", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnBackupList", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnBackupDiff", this, SingleplayerExecutionType.Client);
 	}
 
 	protected void BindWidgets()

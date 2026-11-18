@@ -1,0 +1,94 @@
+FrameWidgetClass PickRow {
+ ignorepointer 0
+ clipchildren 1
+ position 0 0
+ size 1 40
+ hexactpos 1
+ vexactpos 1
+ hexactsize 0
+ vexactsize 1
+ {
+  PanelWidgetClass RowBg {
+   ignorepointer 1
+   clipchildren 1
+   color 0.106 0.118 0.133 0.9
+   position 0 1
+   size 1 38
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPFillRound
+  }
+  CheckBoxWidgetClass ChkPick {
+   ignorepointer 0
+   position 12 9
+   size 0.5 22
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPCheckBox
+   "no focus" 1
+   font "gui/fonts/sdf_MetronLight72"
+   checked 0
+   {
+    TextWidgetClass TxtPickName {
+     ignorepointer 1
+     clipchildren 1
+     color 1 1 1 1
+     position 30 0
+     size 0.93 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style None
+     text ""
+     font "gui/fonts/sdf_MetronLight72"
+     "exact text" 1
+     "exact text size" 14
+     "text valign" center
+    }
+   }
+  }
+  TextWidgetClass TxtPickGroup {
+   ignorepointer 1
+   clipchildren 1
+   color 0.604 0.627 0.651 1
+   position 12 0
+   size 320 20
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "exact text" 1
+   "exact text size" 12
+   "text halign" right
+   "text valign" center
+  }
+  ImageWidgetClass ImgPickLock {
+   visible 0
+   ignorepointer 1
+   color 0.361 0.38 0.4 1
+   position 336 0
+   size 24 24
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   image0 "set:vpp_icons image:key_round"
+   mode blend
+   "src alpha" 1
+   "stretch mode" stretch_w_h
+   filter 1
+  }
+ }
+}

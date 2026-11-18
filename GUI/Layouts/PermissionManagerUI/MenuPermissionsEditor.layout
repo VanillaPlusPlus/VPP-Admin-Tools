@@ -1,8 +1,9 @@
-FrameWidgetClass rootPermissionsEditor {
+FrameWidgetClass rootFrame {
  clipchildren 1
+ ignorepointer 0
  color 0 0 0 0
  position 0 0
- size 0.44 0.58
+ size 0.68 0.72
  hexactpos 1
  vexactpos 1
  hexactsize 0
@@ -14,6 +15,7 @@ FrameWidgetClass rootPermissionsEditor {
    clipchildren 1
    inheritalpha 0
    color 0.749 0.773 0.8 1
+   position 0 0
    size 1 1
    hexactpos 1
    vexactpos 1
@@ -24,29 +26,41 @@ FrameWidgetClass rootPermissionsEditor {
    style VPPPanel
    "no focus" 0
    {
-    PanelWidgetClass HeaderTitle {
+    PanelWidgetClass ScaleProbe {
      ignorepointer 1
-     color 0.031 0.035 0.039 0.85
+     clipchildren 1
+     color 0 0 0 0
      position 0 0
-     size 1 0.06
-     halign center_ref
-     hexactpos 0
-     vexactpos 0
+     size 100 100
+     hexactpos 1
+     vexactpos 1
+     hexactsize 1
+     vexactsize 1
+     style blank
+    }
+    PanelWidgetClass HeaderTitle {
+     clipchildren 0
+     ignorepointer 0
+     color 0.031 0.035 0.039 1
+     position 0 0
+     size 1 36
+     hexactpos 1
+     vexactpos 1
      hexactsize 0
-     vexactsize 0
+     vexactsize 1
      style VPPFillRound
      {
       ImageWidgetClass ImgWindowIcon {
        ignorepointer 1
        color 0.91 0.639 0.239 1
-       position 2 0
-       size 32 32
+       position 8 0
+       size 28 28
        valign center_ref
        hexactpos 1
        vexactpos 1
        hexactsize 1
        vexactsize 1
-       image0 "set:vpp_icons image:shield_check"
+       image0 "set:vpp_icons image:key_round"
        mode blend
        "src alpha" 1
        "stretch mode" stretch_w_h
@@ -54,11 +68,13 @@ FrameWidgetClass rootPermissionsEditor {
       }
       TextWidgetClass Title {
        ignorepointer 1
-       position 40 1
-       size 0.5 20
+       clipchildren 1
+       color 1 1 1 1
+       position 42 1
+       size 600 20
        hexactpos 1
        vexactpos 1
-       hexactsize 0
+       hexactsize 1
        vexactsize 1
        style None
        text "#VSTR_PERMISSIONS_MANAGER_TITLE"
@@ -66,64 +82,76 @@ FrameWidgetClass rootPermissionsEditor {
        "bold text" 1
        "exact text" 1
        "exact text size" 20
-       "size to text h" 1
-       "size to text v" 1
+       "text valign" center
       }
       TextWidgetClass SubTitle {
        ignorepointer 1
+       clipchildren 1
        color 0.604 0.627 0.651 1
-       position 40 21
-       size 0.6 13
-       hexactpos 1
-       vexactpos 1
-       hexactsize 0
-       vexactsize 1
-       style None
-       text "#VSTR_PERMS_SUBTITLE"
-       font "gui/fonts/sdf_MetronLight72"
-       "text color" 0.604 0.627 0.651 1
-       "exact text" 1
-       "exact text size" 13
-       "size to text h" 1
-       "size to text v" 1
-      }
-      ImageWidgetClass ImgInfo {
-       ignorepointer 0
-       color 0.604 0.627 0.651 1
-       position 34 0
-       size 24 24
-       halign right_ref
-       valign center_ref
+       position 42 20
+       size 900 14
        hexactpos 1
        vexactpos 1
        hexactsize 1
        vexactsize 1
-       scriptclass "ToolTipHandler"
-       image0 "set:vpp_icons image:info"
-       mode blend
-       "src alpha" 1
-       "stretch mode" stretch_w_h
-       filter 1
+       style None
+       text "#VSTR_PERMS_SUBTITLE"
+       font "gui/fonts/sdf_MetronLight72"
+       "exact text" 1
+       "exact text size" 13
+       "text valign" center
       }
-      ButtonWidgetClass BtnClose {
+      ButtonWidgetClass BtnRefresh {
+       ignorepointer 0
        clipchildren 1
        color 1 1 1 1
-       position 4 0
+       position 38 5
        size 26 26
        halign right_ref
-       valign center_ref
        hexactpos 1
        vexactpos 1
        hexactsize 1
        vexactsize 1
        style VPPButtonGhost
+       "no focus" 1
+       {
+        ImageWidgetClass ImageRefresh {
+         ignorepointer 1
+         color 0.604 0.627 0.651 1
+         position 0 0
+         size 24 24
+         valign center_ref
+         hexactpos 1
+         vexactpos 1
+         hexactsize 1
+         vexactsize 1
+         image0 "set:vpp_icons image:refresh_cw"
+         mode blend
+         "src alpha" 1
+         "stretch mode" stretch_w_h
+         filter 1
+        }
+       }
+      }
+      ButtonWidgetClass BtnClose {
+       ignorepointer 0
+       clipchildren 1
+       color 1 1 1 1
+       position 6 5
+       size 26 26
+       halign right_ref
+       hexactpos 1
+       vexactpos 1
+       hexactsize 1
+       vexactsize 1
+       style VPPButtonGhost
+       "no focus" 1
        {
         ImageWidgetClass ImageClose {
          ignorepointer 1
          color 0.604 0.627 0.651 1
          position 0 0
-         size 32 32
-         halign center_ref
+         size 24 24
          valign center_ref
          hexactpos 1
          vexactpos 1
@@ -134,431 +162,3040 @@ FrameWidgetClass rootPermissionsEditor {
          "src alpha" 1
          "stretch mode" stretch_w_h
          filter 1
-         nocache 1
         }
        }
       }
      }
     }
-    PanelWidgetClass PaneUserGroups {
-     ignorepointer 1
-     color 1 1 1 1
-     position 0.008 0.065
-     size 0.49 0.845
+    PanelWidgetClass TabBar {
+     ignorepointer 0
+     clipchildren 0
+     color 0.039 0.043 0.047 0.85
+     position 0.006 42
+     size 0.988 32
      hexactpos 0
-     vexactpos 0
+     vexactpos 1
      hexactsize 0
-     vexactsize 0
-     style VPPPanel
+     vexactsize 1
+     style VPPFillRound
      {
-      PanelWidgetClass info_title_groups {
+      ButtonWidgetClass BtnTabGroups {
        ignorepointer 0
-       color 0.039 0.043 0.047 0.85
-       position 0 1
-       size 0.99 28
-       halign center_ref
+       clipchildren 1
+       color 1 1 1 1
+       position 4 3
+       size 180 26
        hexactpos 1
        vexactpos 1
-       hexactsize 0
+       hexactsize 1
        vexactsize 1
-       style VPPFillRound
+       style VPPButtonGhost
+       "no focus" 1
        {
-        ImageWidgetClass ImgGroupsHeader {
+        ImageWidgetClass ImgTabGroups {
          ignorepointer 1
-         color 0.91 0.639 0.239 1
-         position 2 0
+         color 0.604 0.627 0.651 1
+         position 6 0
          size 24 24
          valign center_ref
          hexactpos 1
          vexactpos 1
          hexactsize 1
          vexactsize 1
-         image0 "set:vpp_icons image:users_round"
+         image0 "set:vpp_icons image:users"
          mode blend
          "src alpha" 1
          "stretch mode" stretch_w_h
          filter 1
         }
-        TextWidgetClass title_text_players_info {
+        TextWidgetClass TxtTabGroups {
          ignorepointer 1
-         position 28 0
-         size 0.7 1
-         valign center_ref
+         clipchildren 1
+         color 0.604 0.627 0.651 1
+         position 34 0
+         size 138 26
          hexactpos 1
          vexactpos 1
-         hexactsize 0
-         vexactsize 0
+         hexactsize 1
+         vexactsize 1
          style None
-         text "#VSTR_LBL_USER_GROUPS"
+         text "#VSTR_PE_TAB_GROUPS"
          font "gui/fonts/sdf_MetronLight72"
+         "bold text" 1
          "exact text" 1
-         "exact text size" 16
-         "size to text h" 1
-         "size to text v" 1
+         "exact text size" 14
          "text valign" center
         }
-       }
-      }
-      ScrollWidgetClass ScrollerUserGroups {
-       ignorepointer 0
-       position 0 0.052
-       size 0.99 0.93
-       halign center_ref
-       hexactpos 0
-       vexactpos 0
-       hexactsize 0
-       vexactsize 0
-       style VPPScroll
-       "Scrollbar V" 1
-       {
-        GridSpacerWidgetClass SpacerUserGroups {
+        PanelWidgetClass IndTabGroups {
+         visible 0
          ignorepointer 1
-         position 0.005 0
-         size 0.99 1
-         halign center_ref
-         hexactpos 0
-         vexactpos 0
-         hexactsize 0
-         vexactsize 0
-         Padding 1
-         Margin 4
-         "Size To Content H" 1
-         "Size To Content V" 1
-         Columns 1
-         Rows 100
+         clipchildren 1
+         color 0.91 0.639 0.239 1
+         position 8 24
+         size 164 2
+         hexactpos 1
+         vexactpos 1
+         hexactsize 1
+         vexactsize 1
+         style VPPFill
         }
        }
       }
-     }
-    }
-    PanelWidgetClass PaneAvailablePerms {
-     ignorepointer 1
-     color 1 1 1 1
-     position 0.502 0.065
-     size 0.49 0.845
-     hexactpos 0
-     vexactpos 0
-     hexactsize 0
-     vexactsize 0
-     style VPPPanel
-     {
-      PanelWidgetClass info_title_perms {
+      ButtonWidgetClass BtnTabHelp {
        ignorepointer 0
-       color 0.039 0.043 0.047 0.85
-       position 0 1
-       size 0.99 28
-       halign center_ref
+       clipchildren 1
+       color 1 1 1 1
+       position 188 3
+       size 210 26
        hexactpos 1
        vexactpos 1
-       hexactsize 0
+       hexactsize 1
        vexactsize 1
-       style VPPFillRound
+       style VPPButtonGhost
+       "no focus" 1
        {
-        ImageWidgetClass ImgPermsHeader {
+        ImageWidgetClass ImgTabHelp {
          ignorepointer 1
-         color 0.91 0.639 0.239 1
-         position 2 0
+         color 0.604 0.627 0.651 1
+         position 6 0
          size 24 24
          valign center_ref
          hexactpos 1
          vexactpos 1
          hexactsize 1
          vexactsize 1
-         image0 "set:vpp_icons image:key_round"
+         image0 "set:vpp_icons image:circle_help"
          mode blend
          "src alpha" 1
          "stretch mode" stretch_w_h
          filter 1
         }
-        TextWidgetClass title_text_perms {
+        TextWidgetClass TxtTabHelp {
          ignorepointer 1
-         position 28 0
-         size 0.6 1
-         valign center_ref
+         clipchildren 1
+         color 0.604 0.627 0.651 1
+         position 34 0
+         size 168 26
          hexactpos 1
          vexactpos 1
-         hexactsize 0
-         vexactsize 0
+         hexactsize 1
+         vexactsize 1
          style None
-         text "#VSTR_LBL_AVA_PERMS"
+         text "#VSTR_PE_TAB_HELP"
          font "gui/fonts/sdf_MetronLight72"
+         "bold text" 1
          "exact text" 1
-         "exact text size" 16
-         "size to text h" 1
-         "size to text v" 1
+         "exact text size" 14
          "text valign" center
         }
-        CheckBoxWidgetClass chkAllPerms {
-         ignorepointer 0
+        PanelWidgetClass IndTabHelp {
+         visible 0
+         ignorepointer 1
+         clipchildren 1
+         color 0.91 0.639 0.239 1
+         position 8 24
+         size 194 2
+         hexactpos 1
+         vexactpos 1
+         hexactsize 1
+         vexactsize 1
+         style VPPFill
+        }
+       }
+      }
+      PanelWidgetClass AccessChip {
+       visible 0
+       ignorepointer 1
+       clipchildren 1
+       color 0.91 0.639 0.239 0.16
+       position 4 3
+       size 330 26
+       halign right_ref
+       hexactpos 1
+       vexactpos 1
+       hexactsize 1
+       vexactsize 1
+       style VPPFillRound
+       {
+        ImageWidgetClass ImgAccess {
+         ignorepointer 1
+         color 0.91 0.639 0.239 1
          position 4 0
          size 24 24
-         halign right_ref
          valign center_ref
          hexactpos 1
          vexactpos 1
          hexactsize 1
          vexactsize 1
-         style VPPCheckBox
+         image0 "set:vpp_icons image:crown"
+         mode blend
+         "src alpha" 1
+         "stretch mode" stretch_w_h
+         filter 1
         }
-       }
-      }
-      ScrollWidgetClass ScrollerPermissions {
-       ignorepointer 0
-       position 0 0.052
-       size 0.99 0.93
-       halign center_ref
-       hexactpos 0
-       vexactpos 0
-       hexactsize 0
-       vexactsize 0
-       style VPPScroll
-       "Scrollbar V" 1
-       {
-        GridSpacerWidgetClass SpacerPermissions {
+        TextWidgetClass TxtAccess {
          ignorepointer 1
-         keepsafezone 1
-         position 0.005 0
-         size 0.99 0.98
-         halign center_ref
-         hexactpos 0
-         vexactpos 0
-         hexactsize 0
-         vexactsize 0
-         "no focus" 0
-         Padding 6
-         Margin 3
-         "Size To Content H" 1
-         "Size To Content V" 1
-         content_halign center
-         Columns 1
-         Rows 100
+         clipchildren 1
+         color 0.91 0.639 0.239 1
+         position 32 0
+         size 290 26
+         hexactpos 1
+         vexactpos 1
+         hexactsize 1
+         vexactsize 1
+         style None
+         text ""
+         font "gui/fonts/sdf_MetronLight72"
+         "bold text" 1
+         "exact text" 1
+         "exact text size" 12
+         "text valign" center
         }
        }
       }
      }
     }
-    PanelWidgetClass GridActionButtons {
-     ignorepointer 1
-     color 0 0 0 0
-     position 0.008 0.005
-     size 0.984 0.07
-     halign center_ref
-     valign bottom_ref
+    FrameWidgetClass ViewGroups {
+     ignorepointer 0
+     clipchildren 1
+     position 0.006 80
+     size 0.988 696
      hexactpos 0
-     vexactpos 0
+     vexactpos 1
      hexactsize 0
-     vexactsize 0
-     style blank
+     vexactsize 1
      {
-      ButtonWidgetClass btnCreateGroup {
+      PanelWidgetClass PanelRail {
        ignorepointer 0
-       color 1 1 1 1
-       position 0.003 0
-       size 0.243 0.86
-       valign center_ref
+       clipchildren 1
+       color 0.067 0.075 0.082 0.92
+       position 0 0
+       size 0.27 696
        hexactpos 0
-       vexactpos 0
+       vexactpos 1
        hexactsize 0
-       vexactsize 0
-       scriptclass "ConfirmationEventHandler"
-       style VPPButton
-       "no focus" 1
-       font "gui/fonts/sdf_MetronLight72"
+       vexactsize 1
+       style VPPFillRound
        {
-        ImageWidgetClass ImgCreateGroup {
+        PanelWidgetClass RailHeader {
          ignorepointer 1
-         color 0.604 0.627 0.651 1
-         position 0.06 0
-         size 24 24
-         valign center_ref
-         hexactpos 0
-         vexactpos 1
-         hexactsize 1
-         vexactsize 1
-         image0 "set:vpp_icons image:folder_plus"
-         mode blend
-         "src alpha" 1
-         "stretch mode" stretch_w_h
-         filter 1
-        }
-        TextWidgetClass LblCreateGroup {
-         ignorepointer 1
-         position 8 0
-         size 1 1
-         halign center_ref
-         valign center_ref
+         clipchildren 1
+         color 0.039 0.043 0.047 1
+         position 0 0
+         size 1 30
          hexactpos 1
          vexactpos 1
          hexactsize 0
-         vexactsize 0
-         style None
-         text "#VSTR_LBL_CREATE_GROUP"
-         font "gui/fonts/sdf_MetronLight72"
-         "bold text" 1
-         "exact text" 1
-         "exact text size" 12
-         "size to text h" 1
-         "size to text v" 1
-         "text valign" center
-        }
-       }
-      }
-      ButtonWidgetClass btnAddMembers {
-       ignorepointer 0
-       color 1 1 1 1
-       position 0.252 0
-       size 0.243 0.86
-       valign center_ref
-       hexactpos 0
-       vexactpos 0
-       hexactsize 0
-       vexactsize 0
-       scriptclass ""
-       style VPPButton
-       "no focus" 1
-       font "gui/fonts/sdf_MetronLight72"
-       {
-        ImageWidgetClass ImgAddMembers {
-         ignorepointer 1
-         color 0.604 0.627 0.651 1
-         position 0.06 0
-         size 24 24
-         valign center_ref
-         hexactpos 0
-         vexactpos 1
-         hexactsize 1
          vexactsize 1
-         image0 "set:vpp_icons image:user_plus"
-         mode blend
-         "src alpha" 1
-         "stretch mode" stretch_w_h
-         filter 1
+         style VPPFillRound
+         {
+          ImageWidgetClass ImgRail {
+           ignorepointer 1
+           color 0.91 0.639 0.239 1
+           position 4 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:users"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtRailTitle {
+           ignorepointer 1
+           clipchildren 1
+           color 1 1 1 1
+           position 36 0
+           size 0.6 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_GROUPS_HEADER"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 15
+           "text valign" center
+          }
+          TextWidgetClass TxtGroupCount {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 10 0
+           size 80 30
+           halign right_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style None
+           text "0"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text halign" right
+           "text valign" center
+          }
+         }
         }
-        TextWidgetClass LblAddMembers {
-         ignorepointer 1
-         position 8 0
-         size 1 1
-         halign center_ref
-         valign center_ref
-         hexactpos 1
-         vexactpos 1
-         hexactsize 0
-         vexactsize 0
-         style None
-         text "#VSTR_LBL_ADD_MEMEBER"
-         font "gui/fonts/sdf_MetronLight72"
-         "bold text" 1
-         "exact text" 1
-         "exact text size" 12
-         "size to text h" 1
-         "size to text v" 1
-         "text valign" center
-        }
-       }
-      }
-      ButtonWidgetClass btnSaveChanges {
-       ignorepointer 0
-       color 1 1 1 1
-       position 0.501 0
-       size 0.243 0.86
-       valign center_ref
-       hexactpos 0
-       vexactpos 0
-       hexactsize 0
-       vexactsize 0
-       scriptclass "ConfirmationEventHandler"
-       style VPPButton
-       "no focus" 1
-       font "gui/fonts/sdf_MetronLight72"
-       {
-        ImageWidgetClass ImgSaveChanges {
-         ignorepointer 1
-         color 0.604 0.627 0.651 1
-         position 0.06 0
-         size 24 24
-         valign center_ref
-         hexactpos 0
-         vexactpos 1
-         hexactsize 1
-         vexactsize 1
-         image0 "set:vpp_icons image:save"
-         mode blend
-         "src alpha" 1
-         "stretch mode" stretch_w_h
-         filter 1
-        }
-        TextWidgetClass LblSaveChanges {
-         ignorepointer 1
-         position 8 0
-         size 1 1
-         halign center_ref
-         valign center_ref
-         hexactpos 1
-         vexactpos 1
-         hexactsize 0
-         vexactsize 0
-         style None
-         text "#VSTR_LBL_UPDATE_PERMISSIONS"
-         font "gui/fonts/sdf_MetronLight72"
-         "bold text" 1
-         "exact text" 1
-         "exact text size" 12
-         "size to text h" 1
-         "size to text v" 1
-         "text valign" center
-        }
-       }
-      }
-      ButtonWidgetClass btnDeleteGroup {
-       ignorepointer 0
-       color 1 1 1 1
-       position 0.75 0
-       size 0.243 0.86
-       valign center_ref
-       hexactpos 0
-       vexactpos 0
-       hexactsize 0
-       vexactsize 0
-       scriptclass "ConfirmationEventHandler"
-       style VPPButtonDanger
-       "no focus" 1
-       font "gui/fonts/sdf_MetronLight72"
-       {
-        ImageWidgetClass ImgDeleteGroup {
-         ignorepointer 1
+        PanelWidgetClass NewGroupPanel {
+         ignorepointer 0
          color 1 1 1 1
-         position 0.06 0
-         size 24 24
-         valign center_ref
+         position 0.03 38
+         size 0.94 30
          hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPInputPanel
+         {
+          ImageWidgetClass ImgNewGroupPanel {
+           ignorepointer 1
+           color 0.529 0.561 0.588 1
+           position 0 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:plus"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          EditBoxWidgetClass NewGroupInput {
+           ignorepointer 0
+           position 32 0
+           size 0.7 1
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 0
+           style VPPInputBare
+           "no focus" 0
+           text "#VSTR_PE_NEW_GROUP_HINT"
+           "Use default text" 1
+           "exact text" 1
+           "exact text size" 15
+           font "gui/fonts/sdf_MetronLight24"
+          }
+          ButtonWidgetClass BtnCreateGroup {
+           ignorepointer 0
+           clipchildren 1
+           color 1 1 1 1
+           position 2 0
+           size 26 26
+           halign right_ref
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPButton
+           "no focus" 1
+           {
+            ImageWidgetClass ImgCreateGroup {
+             ignorepointer 1
+             color 1 1 1 1
+             position 0 0
+             size 24 24
+             valign center_ref
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             image0 "set:vpp_icons image:plus"
+             mode blend
+             "src alpha" 1
+             "stretch mode" stretch_w_h
+             filter 1
+            }
+           }
+          }
+         }
+        }
+        ScrollWidgetClass ScrollGroups {
+         clipchildren 1
+         ignorepointer 0
+         position 0.03 76
+         size 0.94 520
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPScroll
+         "Scrollbar V" 1
+         {
+          GridSpacerWidgetClass SpacerGroups {
+           ignorepointer 1
+           keepsafezone 0
+           size 1 1
+           hexactpos 0
+           vexactpos 0
+           hexactsize 0
+           vexactsize 0
+           "Ignore invisible" 1
+           Padding 2
+           Margin 0
+           "Size To Content H" 1
+           "Size To Content V" 1
+           Columns 1
+           Rows 200
+          }
+         }
+        }
+        PanelWidgetClass RailFooter {
+         ignorepointer 1
+         clipchildren 1
+         color 0.239 0.49 0.839 0.16
+         position 0.03 604
+         size 0.94 84
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPFillRound
+         {
+          ImageWidgetClass ImgRailFooter {
+           ignorepointer 1
+           color 0.376 0.62 0.922 1
+           position 6 6
+           size 24 24
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:info"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          RichTextWidgetClass TxtRailFooter {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 34 7
+           size 0.86 74
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_RAIL_TIP"
+           font "gui/fonts/sdf_MetronLight72"
+           "exact text" 1
+           "exact text size" 13
+           "size to text h" 0
+           "size to text v" 0
+           wrap 1
+          }
+         }
+        }
+       }
+      }
+      PanelWidgetClass PanelDetail {
+       ignorepointer 0
+       clipchildren 1
+       color 0.067 0.075 0.082 0.92
+       position 0.275 0
+       size 0.725 696
+       hexactpos 0
+       vexactpos 1
+       hexactsize 0
+       vexactsize 1
+       style VPPFillRound
+       {
+        FrameWidgetClass DetailEmpty {
+         ignorepointer 1
+         clipchildren 1
+         position 0 0
+         size 1 696
+         hexactpos 1
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         {
+          ImageWidgetClass ImgEmpty {
+           ignorepointer 1
+           color 0.361 0.38 0.4 1
+           position 0 210
+           size 64 64
+           halign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:users_round"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtEmptyTitle {
+           ignorepointer 1
+           clipchildren 1
+           color 1 1 1 1
+           position 0 290
+           size 1 28
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_EMPTY_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 20
+           "text halign" center
+           "text valign" center
+          }
+          TextWidgetClass TxtEmptyLine1 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 0 322
+           size 1 20
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_EMPTY_LINE1"
+           font "gui/fonts/sdf_MetronLight72"
+           "exact text" 1
+           "exact text size" 14
+           "text halign" center
+           "text valign" center
+          }
+          TextWidgetClass TxtEmptyLine2 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.361 0.38 0.4 1
+           position 0 344
+           size 1 20
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_EMPTY_LINE2"
+           font "gui/fonts/sdf_MetronLight72"
+           "exact text" 1
+           "exact text size" 14
+           "text halign" center
+           "text valign" center
+          }
+         }
+        }
+        FrameWidgetClass DetailContent {
+         visible 0
+         ignorepointer 0
+         clipchildren 1
+         position 0 0
+         size 1 696
+         hexactpos 1
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         {
+          PanelWidgetClass GroupCard {
+           ignorepointer 0
+           clipchildren 1
+           color 0.106 0.118 0.133 0.9
+           position 0.015 10
+           size 0.97 70
+           hexactpos 0
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style VPPFillRound
+           {
+            ImageWidgetClass ImgGroupIcon {
+             ignorepointer 1
+             color 0.91 0.639 0.239 1
+             position 14 0
+             size 28 28
+             valign center_ref
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             image0 "set:vpp_icons image:shield_check"
+             mode blend
+             "src alpha" 1
+             "stretch mode" stretch_w_h
+             filter 1
+            }
+            TextWidgetClass TxtGroupName {
+             ignorepointer 1
+             clipchildren 1
+             color 1 1 1 1
+             position 54 8
+             size 0.45 28
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style None
+             text ""
+             font "gui/fonts/sdf_MetronLight72"
+             "bold text" 1
+             "exact text" 1
+             "exact text size" 22
+             "text valign" center
+            }
+            PanelWidgetClass ChipRank {
+             ignorepointer 1
+             clipchildren 1
+             color 0.91 0.639 0.239 0.16
+             position 54 42
+             size 96 20
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPFillRound
+             {
+              TextWidgetClass TxtChipRank {
+               ignorepointer 1
+               clipchildren 1
+               color 0.91 0.639 0.239 1
+               position 0 0
+               size 1 1
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 0
+               style None
+               text ""
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 11
+               "text halign" center
+               "text valign" center
+              }
+             }
+            }
+            PanelWidgetClass ChipMembers {
+             ignorepointer 1
+             clipchildren 1
+             color 0.6 0.62 0.65 0.14
+             position 156 42
+             size 130 20
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPFillRound
+             {
+              TextWidgetClass TxtChipMembers {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 0 0
+               size 1 1
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 0
+               style None
+               text ""
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 11
+               "text halign" center
+               "text valign" center
+              }
+             }
+            }
+            PanelWidgetClass ChipPerms {
+             ignorepointer 1
+             clipchildren 1
+             color 0.6 0.62 0.65 0.14
+             position 292 42
+             size 166 20
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPFillRound
+             {
+              TextWidgetClass TxtChipPerms {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 0 0
+               size 1 1
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 0
+               style None
+               text ""
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 11
+               "text halign" center
+               "text valign" center
+              }
+             }
+            }
+            PanelWidgetClass ChipYourGroup {
+             visible 0
+             ignorepointer 1
+             clipchildren 1
+             color 0.239 0.49 0.839 0.16
+             position 464 42
+             size 124 20
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPFillRound
+             {
+              TextWidgetClass TxtChipYourGroup {
+               ignorepointer 1
+               clipchildren 1
+               color 0.376 0.62 0.922 1
+               position 0 0
+               size 1 1
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 0
+               style None
+               text "#VSTR_PE_CHIP_YOUR_GROUP"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 11
+               "text halign" center
+               "text valign" center
+              }
+             }
+            }
+            FrameWidgetClass RankBox {
+             ignorepointer 0
+             clipchildren 1
+             position 12 0
+             size 240 52
+             halign right_ref
+             valign center_ref
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             {
+              TextWidgetClass TxtRankLabel {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 0 0
+               size 240 16
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_RANK_LABEL"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 11
+               "text valign" center
+              }
+              ButtonWidgetClass BtnRankMinus {
+               ignorepointer 0
+               clipchildren 1
+               color 1 1 1 1
+               position 0 20
+               size 30 28
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPButtonGhost
+               "no focus" 1
+               {
+                ImageWidgetClass ImgRankMinus {
+                 ignorepointer 1
+                 color 1 1 1 1
+                 position 2 0
+                 size 24 24
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:minus"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+               }
+              }
+              PanelWidgetClass RankValueBg {
+               ignorepointer 1
+               clipchildren 1
+               color 0.118 0.129 0.149 1
+               position 34 20
+               size 64 28
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPFillRound
+               {
+                TextWidgetClass TxtRankValue {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 0 0
+                 size 1 1
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 0
+                 vexactsize 0
+                 style None
+                 text "0"
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 18
+                 "text halign" center
+                 "text valign" center
+                }
+               }
+              }
+              ButtonWidgetClass BtnRankPlus {
+               ignorepointer 0
+               clipchildren 1
+               color 1 1 1 1
+               position 102 20
+               size 30 28
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPButtonGhost
+               "no focus" 1
+               {
+                ImageWidgetClass ImgRankPlus {
+                 ignorepointer 1
+                 color 1 1 1 1
+                 position 2 0
+                 size 24 24
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:plus"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+               }
+              }
+              TextWidgetClass TxtRankDelta {
+               ignorepointer 1
+               clipchildren 1
+               color 0.91 0.639 0.239 1
+               position 138 20
+               size 102 28
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text ""
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 12
+               "text valign" center
+              }
+             }
+            }
+           }
+          }
+          PanelWidgetClass InfoStrip {
+           ignorepointer 1
+           clipchildren 1
+           color 0.239 0.49 0.839 0.16
+           position 0.015 86
+           size 0.97 30
+           hexactpos 0
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style VPPFillRound
+           {
+            ImageWidgetClass ImgInfoStrip {
+             ignorepointer 1
+             color 0.376 0.62 0.922 1
+             position 6 0
+             size 24 24
+             valign center_ref
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             image0 "set:vpp_icons image:info"
+             mode blend
+             "src alpha" 1
+             "stretch mode" stretch_w_h
+             filter 1
+            }
+            TextWidgetClass TxtInfoStrip {
+             ignorepointer 1
+             clipchildren 1
+             color 0.604 0.627 0.651 1
+             position 34 0
+             size 0.95 30
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style None
+             text ""
+             font "gui/fonts/sdf_MetronLight72"
+             "exact text" 1
+             "exact text size" 13
+             "text valign" center
+            }
+           }
+          }
+          PanelWidgetClass SubTabBar {
+           ignorepointer 0
+           clipchildren 0
+           color 0.039 0.043 0.047 1
+           position 0.015 122
+           size 0.97 32
+           hexactpos 0
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style VPPFillRound
+           {
+            ButtonWidgetClass BtnSubPerms {
+             ignorepointer 0
+             clipchildren 1
+             color 1 1 1 1
+             position 4 3
+             size 220 26
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPButtonGhost
+             "no focus" 1
+             {
+              ImageWidgetClass ImgSubPerms {
+               ignorepointer 1
+               color 0.604 0.627 0.651 1
+               position 6 0
+               size 24 24
+               valign center_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:key_round"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtSubPerms {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 34 0
+               size 178 26
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_SUB_PERMS"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 14
+               "text valign" center
+              }
+              PanelWidgetClass IndSubPerms {
+               visible 0
+               ignorepointer 1
+               clipchildren 1
+               color 0.91 0.639 0.239 1
+               position 8 24
+               size 204 2
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPFill
+              }
+             }
+            }
+            ButtonWidgetClass BtnSubMembers {
+             ignorepointer 0
+             clipchildren 1
+             color 1 1 1 1
+             position 228 3
+             size 190 26
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPButtonGhost
+             "no focus" 1
+             {
+              ImageWidgetClass ImgSubMembers {
+               ignorepointer 1
+               color 0.604 0.627 0.651 1
+               position 6 0
+               size 24 24
+               valign center_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:users"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtSubMembers {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 34 0
+               size 148 26
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_SUB_MEMBERS"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 14
+               "text valign" center
+              }
+              PanelWidgetClass IndSubMembers {
+               visible 0
+               ignorepointer 1
+               clipchildren 1
+               color 0.91 0.639 0.239 1
+               position 8 24
+               size 174 2
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPFill
+              }
+             }
+            }
+            ButtonWidgetClass BtnSubSettings {
+             ignorepointer 0
+             clipchildren 1
+             color 1 1 1 1
+             position 422 3
+             size 170 26
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPButtonGhost
+             "no focus" 1
+             {
+              ImageWidgetClass ImgSubSettings {
+               ignorepointer 1
+               color 0.604 0.627 0.651 1
+               position 6 0
+               size 24 24
+               valign center_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:settings"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtSubSettings {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 34 0
+               size 128 26
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_SUB_SETTINGS"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 14
+               "text valign" center
+              }
+              PanelWidgetClass IndSubSettings {
+               visible 0
+               ignorepointer 1
+               clipchildren 1
+               color 0.91 0.639 0.239 1
+               position 8 24
+               size 154 2
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPFill
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass SubPerms {
+           ignorepointer 0
+           clipchildren 1
+           position 0.015 158
+           size 0.97 482
+           hexactpos 0
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           {
+            FrameWidgetClass PermToolbar {
+             ignorepointer 0
+             clipchildren 1
+             position 0 0
+             size 1 28
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             {
+              PanelWidgetClass PermSearchPanel {
+               ignorepointer 0
+               color 1 1 1 1
+               position 0 0
+               size 0.5 28
+               hexactpos 0
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style VPPInputPanel
+               {
+                ImageWidgetClass ImgPermSearchPanel {
+                 ignorepointer 1
+                 color 0.529 0.561 0.588 1
+                 position 0 0
+                 size 28 28
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:search"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+                EditBoxWidgetClass PermSearchInput {
+                 ignorepointer 0
+                 position 32 0
+                 size 0.84 1
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 0
+                 vexactsize 0
+                 style VPPInputBare
+                 "no focus" 0
+                 text "#VSTR_SEARCH"
+                 "Use default text" 1
+                 "exact text" 1
+                 "exact text size" 15
+                 font "gui/fonts/sdf_MetronLight24"
+                }
+               }
+              }
+              PanelWidgetClass FilterSeg {
+               ignorepointer 0
+               clipchildren 1
+               color 0.118 0.129 0.149 1
+               position 0 0
+               size 336 28
+               halign right_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPFillRound
+               {
+                ButtonWidgetClass BtnFilterAll {
+                 ignorepointer 0
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 2 1
+                 size 96 26
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style VPPButtonGhost
+                 "no focus" 1
+                 {
+                  TextWidgetClass TxtFilterAll {
+                   ignorepointer 1
+                   clipchildren 1
+                   color 0.604 0.627 0.651 1
+                   position 0 0
+                   size 1 1
+                   hexactpos 1
+                   vexactpos 1
+                   hexactsize 0
+                   vexactsize 0
+                   style None
+                   text "#VSTR_PE_FILTER_ALL"
+                   font "gui/fonts/sdf_MetronLight72"
+                   "bold text" 1
+                   "exact text" 1
+                   "exact text size" 12
+                   "text halign" center
+                   "text valign" center
+                  }
+                 }
+                }
+                ButtonWidgetClass BtnFilterOn {
+                 ignorepointer 0
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 100 1
+                 size 110 26
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style VPPButtonGhost
+                 "no focus" 1
+                 {
+                  TextWidgetClass TxtFilterOn {
+                   ignorepointer 1
+                   clipchildren 1
+                   color 0.604 0.627 0.651 1
+                   position 0 0
+                   size 1 1
+                   hexactpos 1
+                   vexactpos 1
+                   hexactsize 0
+                   vexactsize 0
+                   style None
+                   text "#VSTR_PE_FILTER_ON"
+                   font "gui/fonts/sdf_MetronLight72"
+                   "bold text" 1
+                   "exact text" 1
+                   "exact text size" 12
+                   "text halign" center
+                   "text valign" center
+                  }
+                 }
+                }
+                ButtonWidgetClass BtnFilterOff {
+                 ignorepointer 0
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 212 1
+                 size 122 26
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style VPPButtonGhost
+                 "no focus" 1
+                 {
+                  TextWidgetClass TxtFilterOff {
+                   ignorepointer 1
+                   clipchildren 1
+                   color 0.604 0.627 0.651 1
+                   position 0 0
+                   size 1 1
+                   hexactpos 1
+                   vexactpos 1
+                   hexactsize 0
+                   vexactsize 0
+                   style None
+                   text "#VSTR_PE_FILTER_OFF"
+                   font "gui/fonts/sdf_MetronLight72"
+                   "bold text" 1
+                   "exact text" 1
+                   "exact text size" 12
+                   "text halign" center
+                   "text valign" center
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+            FrameWidgetClass PermLegend {
+             ignorepointer 1
+             clipchildren 1
+             position 0 34
+             size 1 28
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             {
+              PanelWidgetClass ChipLegendSensitive {
+               ignorepointer 1
+               clipchildren 1
+               color 0.91 0.639 0.239 0.16
+               position 0 5
+               size 92 18
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPFillRound
+               {
+                TextWidgetClass TxtLegendSensitive {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 0.91 0.639 0.239 1
+                 position 0 0
+                 size 1 1
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 0
+                 vexactsize 0
+                 style None
+                 text "#VSTR_PE_CHIP_SENSITIVE"
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 10
+                 "text halign" center
+                 "text valign" center
+                }
+               }
+              }
+              TextWidgetClass TxtLegendSensitiveInfo {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 98 4
+               size 196 20
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_LEGEND_SENSITIVE"
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 12
+               "text valign" center
+              }
+              ImageWidgetClass ImgLegendKey {
+               ignorepointer 1
+               color 0.361 0.38 0.4 1
+               position 300 0
+               size 24 24
+               valign center_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:key_round"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtLegendKeyInfo {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 332 4
+               size 220 20
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_LEGEND_NOT_YOURS"
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 12
+               "text valign" center
+              }
+              ButtonWidgetClass BtnRevokeShown {
+               ignorepointer 0
+               clipchildren 1
+               color 1 1 1 1
+               position 0 0
+               size 176 28
+               halign right_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPButtonGhost
+               "no focus" 1
+               {
+                ImageWidgetClass ImgRevokeShown {
+                 ignorepointer 1
+                 color 0.604 0.627 0.651 1
+                 position 6 0
+                 size 24 24
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:x"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+                TextWidgetClass TxtRevokeShown {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 34 0
+                 size 130 28
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style None
+                 text "#VSTR_PE_REVOKE_SHOWN"
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 13
+                 "text valign" center
+                }
+               }
+              }
+              ButtonWidgetClass BtnGrantShown {
+               ignorepointer 0
+               clipchildren 1
+               color 1 1 1 1
+               position 182 0
+               size 176 28
+               halign right_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPButtonGhost
+               "no focus" 1
+               {
+                ImageWidgetClass ImgGrantShown {
+                 ignorepointer 1
+                 color 0.604 0.627 0.651 1
+                 position 6 0
+                 size 24 24
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:check"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+                TextWidgetClass TxtGrantShown {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 34 0
+                 size 130 28
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style None
+                 text "#VSTR_PE_GRANT_SHOWN"
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 13
+                 "text valign" center
+                }
+               }
+              }
+             }
+            }
+            ScrollWidgetClass ScrollPerms {
+             clipchildren 1
+             ignorepointer 0
+             position 0 68
+             size 1 414
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style VPPScroll
+             "Scrollbar V" 1
+             {
+              GridSpacerWidgetClass SpacerPerms {
+               ignorepointer 1
+               keepsafezone 0
+               size 1 1
+               hexactpos 0
+               vexactpos 0
+               hexactsize 0
+               vexactsize 0
+               "Ignore invisible" 1
+               Padding 2
+               Margin 0
+               "Size To Content H" 1
+               "Size To Content V" 1
+               Columns 1
+               Rows 600
+              }
+             }
+            }
+            TextWidgetClass TxtPermsEmpty {
+             visible 0
+             ignorepointer 1
+             clipchildren 1
+             color 0.604 0.627 0.651 1
+             position 0 180
+             size 1 22
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style None
+             text "#VSTR_PE_PERMS_NO_MATCH"
+             font "gui/fonts/sdf_MetronLight72"
+             "exact text" 1
+             "exact text size" 15
+             "text halign" center
+             "text valign" center
+            }
+           }
+          }
+          FrameWidgetClass SubMembers {
+           visible 0
+           ignorepointer 0
+           clipchildren 1
+           position 0.015 158
+           size 0.97 482
+           hexactpos 0
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           {
+            FrameWidgetClass MembersToolbar {
+             ignorepointer 0
+             clipchildren 1
+             position 0 0
+             size 1 30
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             {
+              TextWidgetClass TxtMembersInfo {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 0 0
+               size 0.62 30
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style None
+               text ""
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 13
+               "text valign" center
+              }
+              ButtonWidgetClass BtnAddPlayers {
+               ignorepointer 0
+               clipchildren 1
+               color 1 1 1 1
+               position 0 0
+               size 220 30
+               halign right_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPButton
+               "no focus" 1
+               {
+                ImageWidgetClass ImgAddPlayers {
+                 ignorepointer 1
+                 color 0.298 0.686 0.314 1
+                 position 6 0
+                 size 24 24
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:user_plus"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+                TextWidgetClass TxtAddPlayers {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 34 0
+                 size 178 30
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style None
+                 text "#VSTR_PE_ADD_PLAYERS"
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 14
+                 "text valign" center
+                }
+               }
+              }
+             }
+            }
+            ScrollWidgetClass ScrollMembers {
+             clipchildren 1
+             ignorepointer 0
+             position 0 38
+             size 1 444
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style VPPScroll
+             "Scrollbar V" 1
+             {
+              GridSpacerWidgetClass SpacerMembers {
+               ignorepointer 1
+               keepsafezone 0
+               size 1 1
+               hexactpos 0
+               vexactpos 0
+               hexactsize 0
+               vexactsize 0
+               "Ignore invisible" 1
+               Padding 2
+               Margin 0
+               "Size To Content H" 1
+               "Size To Content V" 1
+               Columns 1
+               Rows 200
+              }
+             }
+            }
+            TextWidgetClass TxtMembersEmpty {
+             visible 0
+             ignorepointer 1
+             clipchildren 1
+             color 0.604 0.627 0.651 1
+             position 0 180
+             size 1 22
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style None
+             text "#VSTR_PE_MEMBERS_EMPTY"
+             font "gui/fonts/sdf_MetronLight72"
+             "exact text" 1
+             "exact text size" 15
+             "text halign" center
+             "text valign" center
+            }
+            PanelWidgetClass PickerPanel {
+             visible 0
+             ignorepointer 0
+             clipchildren 1
+             color 0.051 0.059 0.067 0.985
+             position 0 0
+             size 1 482
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style VPPFillRound
+             {
+              PanelWidgetClass PickerHeader {
+               ignorepointer 0
+               clipchildren 1
+               color 0.039 0.043 0.047 1
+               position 0 0
+               size 1 30
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style VPPFillRound
+               {
+                ImageWidgetClass ImgPicker {
+                 ignorepointer 1
+                 color 0.91 0.639 0.239 1
+                 position 4 0
+                 size 28 28
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:user_plus"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+                TextWidgetClass TxtPickerTitle {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 36 0
+                 size 0.85 30
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 0
+                 vexactsize 1
+                 style None
+                 text ""
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 15
+                 "text valign" center
+                }
+                ButtonWidgetClass BtnPickerClose {
+                 ignorepointer 0
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 4 0
+                 size 26 26
+                 halign right_ref
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style VPPButtonGhost
+                 "no focus" 1
+                 {
+                  ImageWidgetClass ImgPickerClose {
+                   ignorepointer 1
+                   color 0.604 0.627 0.651 1
+                   position 0 0
+                   size 24 24
+                   valign center_ref
+                   hexactpos 1
+                   vexactpos 1
+                   hexactsize 1
+                   vexactsize 1
+                   image0 "set:vpp_icons image:x"
+                   mode blend
+                   "src alpha" 1
+                   "stretch mode" stretch_w_h
+                   filter 1
+                  }
+                 }
+                }
+               }
+              }
+              PanelWidgetClass PickerSearchPanel {
+               ignorepointer 0
+               color 1 1 1 1
+               position 0 38
+               size 0.45 28
+               hexactpos 0
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style VPPInputPanel
+               {
+                ImageWidgetClass ImgPickerSearchPanel {
+                 ignorepointer 1
+                 color 0.529 0.561 0.588 1
+                 position 0 0
+                 size 28 28
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:search"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+                EditBoxWidgetClass PickerSearchInput {
+                 ignorepointer 0
+                 position 32 0
+                 size 0.84 1
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 0
+                 vexactsize 0
+                 style VPPInputBare
+                 "no focus" 0
+                 text "#VSTR_SEARCH"
+                 "Use default text" 1
+                 "exact text" 1
+                 "exact text size" 15
+                 font "gui/fonts/sdf_MetronLight24"
+                }
+               }
+              }
+              TextWidgetClass TxtPickerHint {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 0.47 38
+               size 0.53 28
+               hexactpos 0
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style None
+               text "#VSTR_PE_PICKER_HINT"
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 12
+               "text valign" center
+              }
+              ScrollWidgetClass ScrollPicker {
+               clipchildren 1
+               ignorepointer 0
+               position 0 72
+               size 1 352
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style VPPScroll
+               "Scrollbar V" 1
+               {
+                GridSpacerWidgetClass SpacerPicker {
+                 ignorepointer 1
+                 keepsafezone 0
+                 size 1 1
+                 hexactpos 0
+                 vexactpos 0
+                 hexactsize 0
+                 vexactsize 0
+                 "Ignore invisible" 1
+                 Padding 2
+                 Margin 0
+                 "Size To Content H" 1
+                 "Size To Content V" 1
+                 Columns 1
+                 Rows 200
+                }
+               }
+              }
+              TextWidgetClass TxtPickerEmpty {
+               visible 0
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 0 180
+               size 1 22
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style None
+               text "#VSTR_PE_PICKER_EMPTY"
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 15
+               "text halign" center
+               "text valign" center
+              }
+              FrameWidgetClass PickerFooter {
+               ignorepointer 0
+               clipchildren 1
+               position 0 430
+               size 1 48
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               {
+                TextWidgetClass TxtPickerCount {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 0.604 0.627 0.651 1
+                 position 10 0
+                 size 0.5 48
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 0
+                 vexactsize 1
+                 style None
+                 text ""
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 14
+                 "text valign" center
+                }
+                ButtonWidgetClass BtnPickerAdd {
+                 ignorepointer 0
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 0 0
+                 size 250 34
+                 halign right_ref
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style VPPButton
+                 "no focus" 1
+                 {
+                  ImageWidgetClass ImgPickerAdd {
+                   ignorepointer 1
+                   color 0.298 0.686 0.314 1
+                   position 6 0
+                   size 24 24
+                   valign center_ref
+                   hexactpos 1
+                   vexactpos 1
+                   hexactsize 1
+                   vexactsize 1
+                   image0 "set:vpp_icons image:check"
+                   mode blend
+                   "src alpha" 1
+                   "stretch mode" stretch_w_h
+                   filter 1
+                  }
+                  TextWidgetClass TxtPickerAdd {
+                   ignorepointer 1
+                   clipchildren 1
+                   color 1 1 1 1
+                   position 34 0
+                   size 208 34
+                   hexactpos 1
+                   vexactpos 1
+                   hexactsize 1
+                   vexactsize 1
+                   style None
+                   text "#VSTR_PE_PICKER_ADD"
+                   font "gui/fonts/sdf_MetronLight72"
+                   "bold text" 1
+                   "exact text" 1
+                   "exact text size" 14
+                   "text valign" center
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          FrameWidgetClass SubSettings {
+           visible 0
+           ignorepointer 0
+           clipchildren 1
+           position 0.015 158
+           size 0.97 482
+           hexactpos 0
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           {
+            PanelWidgetClass CardForceName {
+             ignorepointer 0
+             clipchildren 1
+             color 0.106 0.118 0.133 0.9
+             position 0 0
+             size 1 124
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style VPPFillRound
+             {
+              ImageWidgetClass ImgForceName {
+               ignorepointer 1
+               color 0.91 0.639 0.239 1
+               position 8 6
+               size 28 28
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:user"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtForceTitle {
+               ignorepointer 1
+               clipchildren 1
+               color 1 1 1 1
+               position 40 10
+               size 0.8 22
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style None
+               text "#VSTR_PE_FORCE_TITLE"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 16
+               "text valign" center
+              }
+              CheckBoxWidgetClass ChkForceName {
+               ignorepointer 0
+               position 14 42
+               size 520 22
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPCheckBox
+               "no focus" 1
+               font "gui/fonts/sdf_MetronLight72"
+               checked 0
+               {
+                TextWidgetClass TxtForceLabel {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 30 0
+                 size 0.94 1
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 0
+                 vexactsize 0
+                 style None
+                 text "#VSTR_PE_FORCE_LABEL"
+                 font "gui/fonts/sdf_MetronLight72"
+                 "exact text" 1
+                 "exact text size" 14
+                 "text valign" center
+                }
+               }
+              }
+              RichTextWidgetClass TxtForceDesc {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 14 70
+               size 0.95 50
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style None
+               text "#VSTR_PE_FORCE_DESC"
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 13
+               "size to text h" 0
+               "size to text v" 0
+               wrap 1
+              }
+             }
+            }
+            PanelWidgetClass CardDanger {
+             ignorepointer 0
+             clipchildren 1
+             color 0.761 0.271 0.271 0.12
+             position 0 136
+             size 1 112
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style VPPFillRound
+             {
+              ImageWidgetClass ImgDanger {
+               ignorepointer 1
+               color 0.878 0.376 0.376 1
+               position 8 6
+               size 28 28
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:trash_2"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtDangerTitle {
+               ignorepointer 1
+               clipchildren 1
+               color 0.878 0.376 0.376 1
+               position 40 10
+               size 0.6 22
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style None
+               text "#VSTR_PE_DANGER_TITLE"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 16
+               "text valign" center
+              }
+              RichTextWidgetClass TxtDangerDesc {
+               ignorepointer 1
+               clipchildren 1
+               color 0.604 0.627 0.651 1
+               position 14 40
+               size 0.6 66
+               hexactpos 1
+               vexactpos 1
+               hexactsize 0
+               vexactsize 1
+               style None
+               text "#VSTR_PE_DANGER_DESC"
+               font "gui/fonts/sdf_MetronLight72"
+               "exact text" 1
+               "exact text size" 13
+               "size to text h" 0
+               "size to text v" 0
+               wrap 1
+              }
+              ButtonWidgetClass BtnDeleteGroup {
+               ignorepointer 0
+               clipchildren 1
+               color 1 1 1 1
+               position 14 40
+               size 270 34
+               halign right_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style VPPButtonDanger
+               "no focus" 1
+               {
+                ImageWidgetClass ImgDeleteGroup {
+                 ignorepointer 1
+                 color 1 1 1 1
+                 position 6 0
+                 size 24 24
+                 valign center_ref
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 image0 "set:vpp_icons image:trash_2"
+                 mode blend
+                 "src alpha" 1
+                 "stretch mode" stretch_w_h
+                 filter 1
+                }
+                TextWidgetClass TxtDeleteGroup {
+                 ignorepointer 1
+                 clipchildren 1
+                 color 1 1 1 1
+                 position 34 0
+                 size 228 34
+                 hexactpos 1
+                 vexactpos 1
+                 hexactsize 1
+                 vexactsize 1
+                 style None
+                 text "#VSTR_PE_DELETE_GROUP"
+                 font "gui/fonts/sdf_MetronLight72"
+                 "bold text" 1
+                 "exact text" 1
+                 "exact text size" 14
+                 "text valign" center
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          PanelWidgetClass SaveBar {
+           visible 0
+           ignorepointer 0
+           clipchildren 1
+           color 0.91 0.639 0.239 0.16
+           position 0.015 646
+           size 0.97 44
+           hexactpos 0
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style VPPFillRound
+           {
+            ImageWidgetClass ImgSaveBar {
+             ignorepointer 1
+             color 0.91 0.639 0.239 1
+             position 6 0
+             size 28 28
+             valign center_ref
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             image0 "set:vpp_icons image:square_pen"
+             mode blend
+             "src alpha" 1
+             "stretch mode" stretch_w_h
+             filter 1
+            }
+            TextWidgetClass TxtSaveState {
+             ignorepointer 1
+             clipchildren 1
+             color 1 1 1 1
+             position 40 0
+             size 0.5 44
+             hexactpos 1
+             vexactpos 1
+             hexactsize 0
+             vexactsize 1
+             style None
+             text ""
+             font "gui/fonts/sdf_MetronLight72"
+             "bold text" 1
+             "exact text" 1
+             "exact text size" 14
+             "text valign" center
+            }
+            ButtonWidgetClass BtnDiscard {
+             ignorepointer 0
+             clipchildren 1
+             color 1 1 1 1
+             position 212 0
+             size 196 32
+             halign right_ref
+             valign center_ref
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPButtonGhost
+             "no focus" 1
+             {
+              ImageWidgetClass ImgDiscard {
+               ignorepointer 1
+               color 0.604 0.627 0.651 1
+               position 6 0
+               size 24 24
+               valign center_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:rotate_ccw"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtDiscard {
+               ignorepointer 1
+               clipchildren 1
+               color 1 1 1 1
+               position 34 0
+               size 154 32
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_DISCARD"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 14
+               "text valign" center
+              }
+             }
+            }
+            ButtonWidgetClass BtnSave {
+             ignorepointer 0
+             clipchildren 1
+             color 1 1 1 1
+             position 10 0
+             size 196 32
+             halign right_ref
+             valign center_ref
+             hexactpos 1
+             vexactpos 1
+             hexactsize 1
+             vexactsize 1
+             style VPPButton
+             "no focus" 1
+             {
+              ImageWidgetClass ImgSave {
+               ignorepointer 1
+               color 0.298 0.686 0.314 1
+               position 6 0
+               size 24 24
+               valign center_ref
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               image0 "set:vpp_icons image:save"
+               mode blend
+               "src alpha" 1
+               "stretch mode" stretch_w_h
+               filter 1
+              }
+              TextWidgetClass TxtSave {
+               ignorepointer 1
+               clipchildren 1
+               color 1 1 1 1
+               position 34 0
+               size 154 32
+               hexactpos 1
+               vexactpos 1
+               hexactsize 1
+               vexactsize 1
+               style None
+               text "#VSTR_PE_SAVE"
+               font "gui/fonts/sdf_MetronLight72"
+               "bold text" 1
+               "exact text" 1
+               "exact text size" 14
+               "text valign" center
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    FrameWidgetClass ViewHelp {
+     visible 0
+     ignorepointer 0
+     clipchildren 1
+     position 0.006 80
+     size 0.988 696
+     hexactpos 0
+     vexactpos 1
+     hexactsize 0
+     vexactsize 1
+     {
+      PanelWidgetClass HelpNav {
+       ignorepointer 0
+       clipchildren 1
+       color 0.067 0.075 0.082 0.92
+       position 0 0
+       size 0.24 696
+       hexactpos 0
+       vexactpos 1
+       hexactsize 0
+       vexactsize 1
+       style VPPFillRound
+       {
+        PanelWidgetClass HelpNavHeader {
+         ignorepointer 1
+         clipchildren 1
+         color 0.039 0.043 0.047 1
+         position 0 0
+         size 1 30
+         hexactpos 1
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPFillRound
+         {
+          ImageWidgetClass ImgHelpNav {
+           ignorepointer 1
+           color 0.91 0.639 0.239 1
+           position 4 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:list"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpNav {
+           ignorepointer 1
+           clipchildren 1
+           color 1 1 1 1
+           position 36 0
+           size 0.8 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_TOPICS"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 15
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic0 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 40
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel0 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic0 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:circle_help"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic0 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T0_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic1 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 82
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel1 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic1 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:shield_check"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic1 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T1_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic2 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 124
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel2 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic2 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:key_round"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic2 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T2_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic3 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 166
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel3 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic3 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:users"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic3 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T3_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic4 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 208
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel4 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic4 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:crown"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic4 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T4_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic5 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 250
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel5 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic5 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:shield"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic5 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T5_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic6 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 292
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel6 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic6 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:user"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic6 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T6_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+        ButtonWidgetClass BtnHelpTopic7 {
+         ignorepointer 0
+         clipchildren 1
+         color 1 1 1 1
+         position 0.04 334
+         size 0.92 38
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPButtonGhost
+         "no focus" 1
+         {
+          PanelWidgetClass HelpSel7 {
+           visible 0
+           ignorepointer 1
+           clipchildren 1
+           color 0.91 0.639 0.239 1
+           position 0 4
+           size 3 30
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           style VPPFill
+          }
+          ImageWidgetClass ImgHelpTopic7 {
+           ignorepointer 1
+           color 0.604 0.627 0.651 1
+           position 8 0
+           size 28 28
+           valign center_ref
+           hexactpos 1
+           vexactpos 1
+           hexactsize 1
+           vexactsize 1
+           image0 "set:vpp_icons image:info"
+           mode blend
+           "src alpha" 1
+           "stretch mode" stretch_w_h
+           filter 1
+          }
+          TextWidgetClass TxtHelpTopic7 {
+           ignorepointer 1
+           clipchildren 1
+           color 0.604 0.627 0.651 1
+           position 42 0
+           size 0.82 38
+           hexactpos 1
+           vexactpos 1
+           hexactsize 0
+           vexactsize 1
+           style None
+           text "#VSTR_PE_HELP_T7_TITLE"
+           font "gui/fonts/sdf_MetronLight72"
+           "bold text" 1
+           "exact text" 1
+           "exact text size" 14
+           "text valign" center
+          }
+         }
+        }
+       }
+      }
+      PanelWidgetClass HelpBody {
+       ignorepointer 0
+       clipchildren 1
+       color 0.067 0.075 0.082 0.92
+       position 0.245 0
+       size 0.755 696
+       hexactpos 0
+       vexactpos 1
+       hexactsize 0
+       vexactsize 1
+       style VPPFillRound
+       {
+        ImageWidgetClass ImgHelpTitle {
+         ignorepointer 1
+         color 0.91 0.639 0.239 1
+         position 18 16
+         size 28 28
+         hexactpos 1
          vexactpos 1
          hexactsize 1
          vexactsize 1
-         image0 "set:vpp_icons image:trash_2"
+         image0 "set:vpp_icons image:circle_help"
          mode blend
          "src alpha" 1
          "stretch mode" stretch_w_h
          filter 1
         }
-        TextWidgetClass LblDeleteGroup {
+        TextWidgetClass TxtHelpTitle {
          ignorepointer 1
-         position 8 0
-         size 1 1
-         halign center_ref
-         valign center_ref
+         clipchildren 1
+         color 1 1 1 1
+         position 58 12
+         size 0.85 28
          hexactpos 1
          vexactpos 1
          hexactsize 0
-         vexactsize 0
+         vexactsize 1
          style None
-         text "#VSTR_LBL_DELETE_GROUP"
+         text ""
          font "gui/fonts/sdf_MetronLight72"
          "bold text" 1
          "exact text" 1
-         "exact text size" 12
-         "size to text h" 1
-         "size to text v" 1
+         "exact text size" 22
          "text valign" center
+        }
+        TextWidgetClass TxtHelpSummary {
+         ignorepointer 1
+         clipchildren 1
+         color 0.604 0.627 0.651 1
+         position 58 40
+         size 0.88 20
+         hexactpos 1
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style None
+         text ""
+         font "gui/fonts/sdf_MetronLight72"
+         "exact text" 1
+         "exact text size" 14
+         "text valign" center
+        }
+        PanelWidgetClass HelpDivider {
+         ignorepointer 1
+         clipchildren 1
+         color 0.165 0.18 0.2 1
+         position 0.02 70
+         size 0.96 1
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPFill
+        }
+        ScrollWidgetClass ScrollHelp {
+         clipchildren 1
+         ignorepointer 0
+         position 0.02 80
+         size 0.96 608
+         hexactpos 0
+         vexactpos 1
+         hexactsize 0
+         vexactsize 1
+         style VPPScroll
+         "Scrollbar V" 1
+         {
+          GridSpacerWidgetClass SpacerHelp {
+           ignorepointer 1
+           keepsafezone 0
+           size 1 1
+           hexactpos 0
+           vexactpos 0
+           hexactsize 0
+           vexactsize 0
+           "Ignore invisible" 1
+           Padding 2
+           Margin 0
+           "Size To Content H" 1
+           "Size To Content V" 1
+           Columns 1
+           Rows 200
+          }
+         }
         }
        }
       }
@@ -568,12 +3205,13 @@ FrameWidgetClass rootPermissionsEditor {
   }
   PanelWidgetClass Header {
    ignorepointer 0
-   size 0.86 0.06
-   halign center_ref
-   hexactpos 0
-   vexactpos 0
+   color 0 0 0 0
+   position 0 0
+   size 0.72 36
+   hexactpos 1
+   vexactpos 1
    hexactsize 0
-   vexactsize 0
+   vexactsize 1
    draggable 1
    style blank
   }

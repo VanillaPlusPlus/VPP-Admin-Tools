@@ -173,7 +173,7 @@ class VPPESPTracker: ScriptedWidgetEventHandler
 		if (BasebuildingHelperFuncs.IsRelatedToBaseBuilding(m_TrackerEntity, m_BBtypeName))
 		{
 			//Register lister RPC for aids expansion codelock system
-			GetRPCManager().AddRPC("RPC_VPPESPTools", "HandleCodeFromObj", this, SingeplayerExecutionType.Client);
+			GetRPCManager().VAddRPC("RPC_VPPESPTools", "HandleCodeFromObj", this, SingeplayerExecutionType.Client);
 			
 			catagory = GetGame().GetWorkspace().CreateWidgets(VPPATUIConstants.EspTrackerPanelHeader, m_SpacerGrid);
 			catagory.GetScript(mgr);

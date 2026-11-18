@@ -53,11 +53,11 @@ class VPPSpectateClientHandler
 
 		m_TargetSightMode = EVPPSpectateSightMode.NONE;
 
-		GetRPCManager().AddRPC( "RPC_SpectateClient", "StartSpectate", this, SingleplayerExecutionType.Client );
-		GetRPCManager().AddRPC( "RPC_SpectateClient", "EndSpectate", this, SingleplayerExecutionType.Client );
-		GetRPCManager().AddRPC( "RPC_SpectateClient", "TargetVitals", this, SingleplayerExecutionType.Client );
-		GetRPCManager().AddRPC( "RPC_SpectateClient", "TargetADS", this, SingleplayerExecutionType.Client );
-		GetRPCManager().AddRPC( "RPC_SpectateClient", "TargetLook", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_SpectateClient", "StartSpectate", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_SpectateClient", "EndSpectate", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_SpectateClient", "TargetVitals", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_SpectateClient", "TargetADS", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_SpectateClient", "TargetLook", this, SingleplayerExecutionType.Client );
 	}
 
 	static VPPSpectateClientHandler GetInstance()

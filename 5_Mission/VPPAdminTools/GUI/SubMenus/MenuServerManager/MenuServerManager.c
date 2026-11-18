@@ -34,8 +34,8 @@ class MenuServerManager extends AdminHudSubMenu
 	void MenuServerManager()
 	{
 		/*RPCs*/
-		GetRPCManager().AddRPC( "RPC_MenuServerManager", "UpdateServerMonitor", this, SingeplayerExecutionType.Client );
-		GetRPCManager().AddRPC( "RPC_MenuServerManager", "UpdateActivityMap", this, SingeplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_MenuServerManager", "UpdateServerMonitor", this, SingeplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_MenuServerManager", "UpdateActivityMap", this, SingeplayerExecutionType.Client );
 		/*-----*/
 	}
 

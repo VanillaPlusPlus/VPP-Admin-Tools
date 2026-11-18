@@ -1,10 +1,34 @@
 modded class RPCManager
 {
 	protected ref map<string,int> m_LoginAttempts = new map<string,int>;
+	protected ref map<string, ref map<string, ref RPCMetaWrapper>> m_VPPRPCActions = new map<string, ref map<string, ref RPCMetaWrapper>>;
 	const int VPPAT_FRAMEWORK_RPC_ID = 10420;
 
 	void RPCManager()
 	{
+	}
+
+	bool VAddRPC(string modName, string funcName, Class instance, int singlePlayerExecType = SingleplayerExecutionType.Server)
+	{
+		if (!m_VPPRPCActions.Contains(modName))
+			m_VPPRPCActions.Set(modName, new map<string, ref RPCMetaWrapper>);
+
+		RPCMetaWrapper wrapper = new RPCMetaWrapper(instance, singlePlayerExecType);
+		m_VPPRPCActions[modName].Set(funcName, wrapper);
+		return true;
+	}
+
+	protected RPCMetaWrapper VFindRPC(string modName, string funcName)
+	{
+		map<string, ref RPCMetaWrapper> functions;
+		RPCMetaWrapper wrapper;
+		if (m_VPPRPCActions.Find(modName, functions) && functions.Find(funcName, wrapper))
+			return wrapper;
+
+		if (m_RPCActions.Find(modName, functions) && functions.Find(funcName, wrapper))
+			return wrapper;
+
+		return null;
 	}
 
 	void VOnRPC(PlayerIdentity sender, Object target, int rpc_type, ParamsReadContext ctx)
@@ -71,35 +95,28 @@ modded class RPCManager
 			funcName  = clientMetaData.param2;
 		}
 
-		map< string, ref RPCMetaWrapper > functions;
-		if ( m_RPCActions.Find( modName, functions ) )
+		RPCMetaWrapper wrapper = VFindRPC(modName, funcName);
+		if (!wrapper)
 		{
-			RPCMetaWrapper wrapper;
-			if ( functions.Find( funcName, wrapper ) )
-			{
-				if ( wrapper.GetInstance() )
-				{
-					auto functionCallData = new Param4< CallType, ParamsReadContext, PlayerIdentity, Object >( CallType.Server, ctx, sender, target );
-				
-					if ( ( GetGame().IsServer() && GetGame().IsMultiplayer() ) || ( GetGame().IsServer() && !GetGame().IsMultiplayer() && ( wrapper.GetSPExecutionType() == SingleplayerExecutionType.Server || wrapper.GetSPExecutionType() == SingleplayerExecutionType.Both ) ) ) 
-					{
-						GetGame().GameScript.CallFunctionParams( wrapper.GetInstance(), funcName, NULL, functionCallData );
-					}
+			Error( recievedFrom + " tried sending <" + modName + ">::<" + funcName + "> which does not seem to exist!");
+			return;
+		}
 
-					if ( ( GetGame().IsClient() && GetGame().IsMultiplayer() ) || ( GetGame().IsServer() && !GetGame().IsMultiplayer() && ( wrapper.GetSPExecutionType() == SingleplayerExecutionType.Client || wrapper.GetSPExecutionType() == SingleplayerExecutionType.Both ) ) ) 
-					{
-						//Update call type
-						functionCallData.param1 = CallType.Client;
-						GetGame().GameScript.CallFunctionParams( wrapper.GetInstance(), funcName, NULL, functionCallData );
-					}
-				}
-			} else
-			{
-				Error( recievedFrom + " tried sending " + modName + "::<" + funcName + "> which does not seem to exist!");
-			}
-		} else
+		if ( wrapper.GetInstance() )
 		{
-			Error( recievedFrom + " tried sending <" + modName + ">::" + funcName + " which does not seem to exist!");
+			auto functionCallData = new Param4< CallType, ParamsReadContext, PlayerIdentity, Object >( CallType.Server, ctx, sender, target );
+		
+			if ( ( GetGame().IsServer() && GetGame().IsMultiplayer() ) || ( GetGame().IsServer() && !GetGame().IsMultiplayer() && ( wrapper.GetSPExecutionType() == SingleplayerExecutionType.Server || wrapper.GetSPExecutionType() == SingleplayerExecutionType.Both ) ) ) 
+			{
+				GetGame().GameScript.CallFunctionParams( wrapper.GetInstance(), funcName, NULL, functionCallData );
+			}
+
+			if ( ( GetGame().IsClient() && GetGame().IsMultiplayer() ) || ( GetGame().IsServer() && !GetGame().IsMultiplayer() && ( wrapper.GetSPExecutionType() == SingleplayerExecutionType.Client || wrapper.GetSPExecutionType() == SingleplayerExecutionType.Both ) ) ) 
+			{
+				//Update call type
+				functionCallData.param1 = CallType.Client;
+				GetGame().GameScript.CallFunctionParams( wrapper.GetInstance(), funcName, NULL, functionCallData );
+			}
 		}
 	}
 
@@ -134,32 +151,24 @@ modded class RPCManager
 			ScriptReadWriteContext ctx = new ScriptReadWriteContext;
 			ctx.GetWriteContext().Write(sendData);
 
-			map<string, ref RPCMetaWrapper> functions;
-			if (m_RPCActions.Find(modName, functions))
+			RPCMetaWrapper wrapper = VFindRPC(modName, funcName);
+			if (wrapper)
 			{
-				RPCMetaWrapper wrapper;
-				if (functions.Find(funcName, wrapper))
+				if (wrapper.GetInstance())
 				{
-					if (wrapper.GetInstance())
-					{
-						CallType callType = CallType.Server;
+					CallType callType = CallType.Server;
 
-						SingleplayerExecutionType execType = wrapper.GetSPExecutionType();
-						if (execType == SingleplayerExecutionType.Server)
-							callType == CallType.Client;
+					SingleplayerExecutionType execType = wrapper.GetSPExecutionType();
+					if (execType == SingleplayerExecutionType.Server)
+						callType == CallType.Client;
 
-						auto functionCallData = new Param4<CallType, ParamsReadContext, PlayerIdentity, Object>(callType, ctx.GetReadContext(), NULL, sendToTarget);
-						GetGame().GameScript.CallFunctionParams(wrapper.GetInstance(), funcName, NULL, functionCallData);
-					}
-				}
-				else
-				{
-					Error("tried sending " + modName + "::<" + funcName + "> which does not seem to exist!");
+					auto functionCallData = new Param4<CallType, ParamsReadContext, PlayerIdentity, Object>(callType, ctx.GetReadContext(), NULL, sendToTarget);
+					GetGame().GameScript.CallFunctionParams(wrapper.GetInstance(), funcName, NULL, functionCallData);
 				}
 			}
 			else
 			{
-				Error("tried sending <" + modName + ">::" + funcName + " which does not seem to exist!");
+				Error("tried sending <" + modName + ">::<" + funcName + "> which does not seem to exist!");
 			}
 		}
 		
@@ -186,17 +195,10 @@ modded class RPCManager
 		//In case we are in the singleplayer and the data is consumed twice for both client and server, we need to add it twice. Better than making a deep copy with more complicated rules on receiving
 		if ( !GetGame().IsMultiplayer() )
 		{
-			if ( m_RPCActions.Contains( modName ) )
+			RPCMetaWrapper wrapper = VFindRPC(modName, funcName);
+			if (wrapper && wrapper.GetSPExecutionType() == SingleplayerExecutionType.Both)
 			{
-				if ( m_RPCActions[ modName ].Contains( funcName ) )
-				{
-					RPCMetaWrapper wrapper = m_RPCActions[ modName ][ funcName ];
-					
-					if ( ( wrapper.GetSPExecutionType() == SingleplayerExecutionType.Both ) )
-					{
-						sendData.Insert( params );
-					}
-				}
+				sendData.Insert( params );
 			}
 		}
 		GetGame().RPC( sendToTarget, VPPAT_FRAMEWORK_RPC_ID, sendData, guaranteed, sendToIdentity );

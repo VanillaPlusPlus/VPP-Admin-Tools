@@ -45,20 +45,20 @@ class WebHooksManager: ConfigurablePlugin
 
 		JSONPATH = ROOT_DIR + "/WebHooks.json";
 
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "GetWebHooks", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "DeleteWebHooks", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "CreateWebHooks", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "EditWebHooks", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "GetTemplate", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "ValidateTemplate", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "SaveTemplate", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "TestSend", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "ReloadTemplates", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "SaveWebhook", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "DeleteWebhookById", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "DuplicateWebhook", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "ResetTemplate", this, SingleplayerExecutionType.Server);
-		GetRPCManager().AddRPC("RPC_WebHooksManager", "GetWebhookStats", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "GetWebHooks", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "DeleteWebHooks", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "CreateWebHooks", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "EditWebHooks", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "GetTemplate", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "ValidateTemplate", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "SaveTemplate", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "TestSend", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "ReloadTemplates", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "SaveWebhook", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "DeleteWebhookById", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "DuplicateWebhook", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "ResetTemplate", this, SingleplayerExecutionType.Server);
+		GetRPCManager().VAddRPC("RPC_WebHooksManager", "GetWebhookStats", this, SingleplayerExecutionType.Server);
 	}
 
 	void ~WebHooksManager()

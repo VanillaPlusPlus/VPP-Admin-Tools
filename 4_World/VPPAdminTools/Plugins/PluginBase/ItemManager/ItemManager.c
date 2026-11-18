@@ -25,12 +25,12 @@ class VPPItemManager: ConfigurablePlugin
 		/*
 		\ RPCs
 		*/
-		GetRPCManager().AddRPC("RPC_VPPItemManager", "GetData", this);
-		GetRPCManager().AddRPC("RPC_VPPItemManager", "EditPreset", this);
-		GetRPCManager().AddRPC("RPC_VPPItemManager", "RemoteSpawnPreset", this);
-		GetRPCManager().AddRPC("RPC_VPPItemManager", "DeletePreset", this);
-		GetRPCManager().AddRPC("RPC_VPPItemManager", "SpawnItem", this);
-		GetRPCManager().AddRPC("RPC_VPPItemManager", "AddPreset", this);
+		GetRPCManager().VAddRPC("RPC_VPPItemManager", "GetData", this);
+		GetRPCManager().VAddRPC("RPC_VPPItemManager", "EditPreset", this);
+		GetRPCManager().VAddRPC("RPC_VPPItemManager", "RemoteSpawnPreset", this);
+		GetRPCManager().VAddRPC("RPC_VPPItemManager", "DeletePreset", this);
+		GetRPCManager().VAddRPC("RPC_VPPItemManager", "SpawnItem", this);
+		GetRPCManager().VAddRPC("RPC_VPPItemManager", "AddPreset", this);
 		//--------
 	}
 	

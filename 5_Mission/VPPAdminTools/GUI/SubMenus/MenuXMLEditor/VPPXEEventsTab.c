@@ -649,9 +649,9 @@ class VPPXEEventsTab : ScriptedWidgetEventHandler
 		m_FilterDD = new VPPDropDownMenu(m_FilterHost, "");
 		m_FilterDD.m_OnSelectItem.Insert(OnFilterPicked);
 		BuildFilterDropdown();
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnEventsChunk", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnSpawnsChunk", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnGroupsChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnEventsChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnSpawnsChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnGroupsChunk", this, SingleplayerExecutionType.Client);
 		ShowEditor(false);
 		UpdateViewChips();
 		UpdateActionBar();

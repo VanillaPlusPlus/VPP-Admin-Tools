@@ -43,11 +43,11 @@ class BansManager extends ConfigurablePlugin
 	{
 		JSONPATH = "$profile:VPPAdminTools/BanList.json";
 		m_BanList = new array<ref BannedPlayer>;
-		GetRPCManager().AddRPC("BanManagerServer", "SendData", this);
-		GetRPCManager().AddRPC("BanManagerServer", "RemoveBan", this);
-		GetRPCManager().AddRPC("BanManagerServer", "RemoveBans", this);
-		GetRPCManager().AddRPC("BanManagerServer", "UpdateBanDuration", this);
-		GetRPCManager().AddRPC("BanManagerServer", "UpdateBanReason", this);
+		GetRPCManager().VAddRPC("BanManagerServer", "SendData", this);
+		GetRPCManager().VAddRPC("BanManagerServer", "RemoveBan", this);
+		GetRPCManager().VAddRPC("BanManagerServer", "RemoveBans", this);
+		GetRPCManager().VAddRPC("BanManagerServer", "UpdateBanDuration", this);
+		GetRPCManager().VAddRPC("BanManagerServer", "UpdateBanReason", this);
 
 	}
 	
@@ -109,6 +109,7 @@ class BansManager extends ConfigurablePlugin
 		{
 			Param1<ref array<string>> data;
 			if(!ctx.Read(data)) return;
+			if(!GetPermissionManager().VerifyPermission(sender.GetPlainId(), "BansManager:UnbanPlayer")) return;
 
 			RemoveMultipleFromBanList(data.param1);
 			GetWebHooksManager().PostData(AdminActivityMessage, new AdminActivityMessage(sender.GetPlainId(), sender.GetName(), "[BansManager] Removing " + data.param1.Count() + " ban(s)"));

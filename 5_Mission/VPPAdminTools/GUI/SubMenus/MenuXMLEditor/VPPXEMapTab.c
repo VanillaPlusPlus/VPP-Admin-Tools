@@ -286,9 +286,9 @@ class VPPXEMapTab : ScriptedWidgetEventHandler
 		UpdateActionButtons();
 		RefreshNotice();
 
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnDistSummary", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnDistChunk", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnLiveChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnDistSummary", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnDistChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnLiveChunk", this, SingleplayerExecutionType.Client);
 	}
 
 	void ~VPPXEMapTab()

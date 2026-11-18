@@ -1,0 +1,163 @@
+FrameWidgetClass PermRow {
+ ignorepointer 0
+ clipchildren 1
+ position 0 0
+ size 1 42
+ hexactpos 1
+ vexactpos 1
+ hexactsize 0
+ vexactsize 1
+ {
+  PanelWidgetClass RowBg {
+   ignorepointer 1
+   clipchildren 1
+   color 0.106 0.118 0.133 0.55
+   position 0 1
+   size 1 40
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPFillRound
+  }
+  CheckBoxWidgetClass ChkPerm {
+   ignorepointer 0
+   position 40 3
+   size 0.55 22
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style VPPCheckBox
+   "no focus" 1
+   font "gui/fonts/sdf_MetronLight72"
+   checked 0
+   {
+    TextWidgetClass TxtPermLabel {
+     ignorepointer 1
+     clipchildren 1
+     color 1 1 1 1
+     position 30 0
+     size 0.93 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style None
+     text ""
+     font "gui/fonts/sdf_MetronLight72"
+     "exact text" 1
+     "exact text size" 14
+     "text valign" center
+    }
+   }
+  }
+  TextWidgetClass TxtPermKey {
+   ignorepointer 1
+   clipchildren 1
+   color 0.361 0.38 0.4 1
+   position 70 25
+   size 0.6 14
+   hexactpos 1
+   vexactpos 1
+   hexactsize 0
+   vexactsize 1
+   style None
+   text ""
+   font "gui/fonts/sdf_MetronLight72"
+   "exact text" 1
+   "exact text size" 11
+   "text valign" center
+  }
+  PanelWidgetClass ChipSensitive {
+   visible 0
+   ignorepointer 1
+   clipchildren 1
+   color 0.91 0.639 0.239 0.16
+   position 12 0
+   size 104 18
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPFillRound
+   {
+    TextWidgetClass TxtChipSensitive {
+     ignorepointer 1
+     clipchildren 1
+     color 0.91 0.639 0.239 1
+     position 0 0
+     size 1 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style None
+     text "#VSTR_PE_CHIP_SENSITIVE"
+     font "gui/fonts/sdf_MetronLight72"
+     "bold text" 1
+     "exact text" 1
+     "exact text size" 10
+     "text halign" center
+     "text valign" center
+    }
+   }
+  }
+  PanelWidgetClass ChipMenuAccess {
+   visible 0
+   ignorepointer 1
+   clipchildren 1
+   color 0.239 0.49 0.839 0.16
+   position 122 0
+   size 124 18
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   style VPPFillRound
+   {
+    TextWidgetClass TxtChipMenuAccess {
+     ignorepointer 1
+     clipchildren 1
+     color 0.376 0.62 0.922 1
+     position 0 0
+     size 1 1
+     hexactpos 1
+     vexactpos 1
+     hexactsize 0
+     vexactsize 0
+     style None
+     text "#VSTR_PE_CHIP_MENU"
+     font "gui/fonts/sdf_MetronLight72"
+     "bold text" 1
+     "exact text" 1
+     "exact text size" 10
+     "text halign" center
+     "text valign" center
+    }
+   }
+  }
+  ImageWidgetClass ImgNotYours {
+   visible 0
+   ignorepointer 1
+   color 0.361 0.38 0.4 1
+   position 252 0
+   size 24 24
+   halign right_ref
+   valign center_ref
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   image0 "set:vpp_icons image:key_round"
+   mode blend
+   "src alpha" 1
+   "stretch mode" stretch_w_h
+   filter 1
+  }
+ }
+}

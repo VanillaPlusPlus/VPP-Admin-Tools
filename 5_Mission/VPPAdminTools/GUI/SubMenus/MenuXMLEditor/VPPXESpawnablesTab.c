@@ -680,8 +680,8 @@ class VPPXESpawnablesTab : ScriptedWidgetEventHandler
 		m_BulkDD = new VPPDropDownMenu(m_BulkHost, "");
 		m_BulkDD.m_OnSelectItem.Insert(OnBulkPicked);
 		RegisterTips();
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnSpawnablesChunk", this, SingleplayerExecutionType.Client);
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnSpawnableTest", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnSpawnablesChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnSpawnableTest", this, SingleplayerExecutionType.Client);
 		RebuildFilterDropdown();
 		ShowEditor(false);
 		UpdateActionBar();

@@ -246,7 +246,7 @@ class VPPXEMessagesTab : ScriptedWidgetEventHandler
 		SetTokenLabel("TxtPhName", "#name");
 		SetTokenLabel("TxtPhPort", "#port");
 		SetTokenLabel("TxtPhTmin", "#tmin");
-		GetRPCManager().AddRPC("RPC_MenuXMLEditor", "XE_OnMessagesChunk", this, SingleplayerExecutionType.Client);
+		GetRPCManager().VAddRPC("RPC_MenuXMLEditor", "XE_OnMessagesChunk", this, SingleplayerExecutionType.Client);
 		ShowEditor(false);
 		UpdateActionBar();
 	}

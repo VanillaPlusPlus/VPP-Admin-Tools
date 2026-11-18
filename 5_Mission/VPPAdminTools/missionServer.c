@@ -48,8 +48,8 @@ modded class MissionServer
         VPPATGetEventHandler().GetEventInvoker("OnPlayerDisconnected").Insert(HandleOnPlayerDisconnected);
 
         //=============RPC's====================
-        GetRPCManager().AddRPC( "RPC_MissionServer", "RequestLockServer", this, SingeplayerExecutionType.Server );
-        GetRPCManager().AddRPC( "RPC_MissionServer", "HandleChatCommand", this, SingeplayerExecutionType.Server );      
+        GetRPCManager().VAddRPC( "RPC_MissionServer", "RequestLockServer", this, SingeplayerExecutionType.Server );
+        GetRPCManager().VAddRPC( "RPC_MissionServer", "HandleChatCommand", this, SingeplayerExecutionType.Server );      
         //======================================
         GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(this.FindLoginTime, 1500.0, true);
     }
@@ -429,7 +429,7 @@ modded class MissionServer
         if( identity != NULL )
         {
             GetSimpleLogger().Log(string.Format("Kicking banned player \"%1\" (steamId=%2) kick message: (%3)", identity.GetName(), id, msg));
-            GetRPCManager().SendRPC( "RPC_MissionGameplay", "KickClientHandle", new Param1<string>( msg ), true, identity);
+            GetRPCManager().VSendRPC( "RPC_MissionGameplay", "KickClientHandle", new Param1<string>( msg ), true, identity);
             GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(this.InvokeKickPlayer);
             m_KickQueue.Remove(id);
         }
@@ -476,7 +476,7 @@ modded class MissionServer
 
             if(GetPermissionManager().HasUserGroup(identity.GetPlainId()))
             {
-                GetRPCManager().SendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(true), true, identity);
+                GetRPCManager().VSendRPC("RPC_MissionGameplay", "AuthCheck", new Param1<bool>(true), true, identity);
                 if (g_Game.IsPasswordProtectionDisabled())
                 {
                     GetRPCManager().VSendRPC("RPC_MissionGameplay", "EnableTogglesNonPassword", new Param1<bool>(true), true, identity);

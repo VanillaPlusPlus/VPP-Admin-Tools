@@ -47,6 +47,9 @@ class PlayerListManager
 			if (!sender || !GetGame().IsDedicatedServer())
 				return;
 
+			if (!IsReceiver(sender))
+				return;
+
 			PlayerListManager.SyncListToClient(sender, true);
 		}
 #else
@@ -275,6 +278,21 @@ class PlayerListManager
 	/*
 	* Sends entire Sync list to a specified client via RPC
 	*/
+	static bool IsReceiver(PlayerIdentity identity)
+	{
+		if (!identity || !RECEIVERS)
+			return false;
+
+		string plainId = identity.GetPlainId();
+		foreach (PlayerIdentity receiver : RECEIVERS)
+		{
+			if (receiver && receiver.GetPlainId() == plainId)
+				return true;
+		}
+
+		return false;
+	}
+
 	static void SyncListToClient(notnull PlayerIdentity identity, bool useWorldPtr = false)
 	{
 		if (!identity)

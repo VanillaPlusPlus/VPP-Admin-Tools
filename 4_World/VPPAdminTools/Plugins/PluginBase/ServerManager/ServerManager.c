@@ -6,10 +6,10 @@ class ServerManager extends PluginBase
 	void ServerManager()
 	{
 		/* RPCs */
-		GetRPCManager().AddRPC( "RPC_ServerManager", "RequestServerMonitor", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_ServerManager", "RequestActivityMap", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_ServerManager", "RequestRestartServer", this, SingeplayerExecutionType.Server );
-		GetRPCManager().AddRPC( "RPC_ServerManager", "RequestKickAllPlayers", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_ServerManager", "RequestServerMonitor", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_ServerManager", "RequestActivityMap", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_ServerManager", "RequestRestartServer", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC( "RPC_ServerManager", "RequestKickAllPlayers", this, SingeplayerExecutionType.Server );
 	}
 
 	void RequestRestartServer(CallType type, ParamsReadContext ctx, PlayerIdentity sender, Object target)
@@ -106,6 +106,8 @@ class ServerManager extends PluginBase
 	{
 		if( type == CallType.Server )
 		{
+			if (!sender || !GetPermissionManager().VerifyPermission(sender.GetPlainId(), "MenuServerManager", "", false)) return;
+
 			GetRPCManager().VSendRPC( "RPC_MenuServerManager", "UpdateServerMonitor", new Param1<int>(GetGame().GetTime()), true, sender);
 		}
 	}

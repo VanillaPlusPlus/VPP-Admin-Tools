@@ -13,7 +13,7 @@ class VPPLogManager: ConfigurablePlugin
     	JSONPATH = "$profile:VPPAdminTools/LogOptions.json";
 
 		//-----RPC's-----
-		GetRPCManager().AddRPC("RPC_LogManager", "GetLogData", this, SingeplayerExecutionType.Server );
+		GetRPCManager().VAddRPC("RPC_LogManager", "GetLogData", this, SingeplayerExecutionType.Server );
 		//---------------
 		
 		MakeDirectory("$profile:VPPAdminTools/Logging");

@@ -32,7 +32,7 @@ class VPPAdminHud extends VPPScriptedMenu
 	
 	void VPPAdminHud()
 	{
-		GetRPCManager().AddRPC( "RPC_VPPAdminHud", "VerifyButtonsPermission", this, SingleplayerExecutionType.Client );
+		GetRPCManager().VAddRPC( "RPC_VPPAdminHud", "VerifyButtonsPermission", this, SingleplayerExecutionType.Client );
 		M_SUB_MENUS      = new array<ref AdminHudSubMenu>;
 		m_ButtonPerms    = new map<string,bool>;
 		m_DefinedButtons = {};
@@ -126,6 +126,24 @@ class VPPAdminHud extends VPPScriptedMenu
 	private void InsertButton(string permissionType, string displayName, string image, string desc)
 	{
 		m_DefinedButtons.Insert(new VPPButtonProperties(permissionType, displayName, image, desc));
+	}
+
+	string GetButtonImage(string permissionType)
+	{
+		if (!m_DefinedButtons)
+		{
+			return "";
+		}
+
+		foreach (VPPButtonProperties data : m_DefinedButtons)
+		{
+			if (data && data.param1 == permissionType)
+			{
+				return data.param3;
+			}
+		}
+
+		return "";
 	}
 
 	private void CreateButtons()

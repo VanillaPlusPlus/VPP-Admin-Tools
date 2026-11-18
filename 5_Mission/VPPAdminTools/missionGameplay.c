@@ -54,14 +54,14 @@ modded class MissionGameplay
         m_EspBones.Insert(new ESPBonesParams("rightleg",     "rightfoot"));
         m_EspBones.Insert(new ESPBonesParams("rightfoot",    "righttoebase"));
 
-        GetRPCManager().AddRPC("RPC_MissionGameplay", "AuthCheck", this, SingleplayerExecutionType.Client);
-        GetRPCManager().AddRPC("RPC_MissionGameplay", "ServerLoginError", this, SingleplayerExecutionType.Client);
-        GetRPCManager().AddRPC("RPC_MissionGameplay", "LoginAttemptFail", this, SingleplayerExecutionType.Client);
-        GetRPCManager().AddRPC("RPC_MissionGameplay", "EnableToggles", this, SingleplayerExecutionType.Client);
-        GetRPCManager().AddRPC("RPC_MissionGameplay", "EnableTogglesNonPassword", this, SingleplayerExecutionType.Client);
-        GetRPCManager().AddRPC("RPC_MissionGameplay", "ApplyObjectScale", this, SingleplayerExecutionType.Client);
-        GetRPCManager().AddRPC("RPC_HandleFreeCam", "HandleFreeCam", this, SingleplayerExecutionType.Client);
-        GetRPCManager().AddRPC("RPC_HandleMeshEspToggle", "HandleMeshEspToggle", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_MissionGameplay", "AuthCheck", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_MissionGameplay", "ServerLoginError", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_MissionGameplay", "LoginAttemptFail", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_MissionGameplay", "EnableToggles", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_MissionGameplay", "EnableTogglesNonPassword", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_MissionGameplay", "ApplyObjectScale", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_HandleFreeCam", "HandleFreeCam", this, SingleplayerExecutionType.Client);
+        GetRPCManager().VAddRPC("RPC_HandleMeshEspToggle", "HandleMeshEspToggle", this, SingleplayerExecutionType.Client);
 
         //spectate engine client glue (registers RPC_SpectateClient handlers)
         m_SpectateHandler = VPPSpectateClientHandler.GetInstance();
