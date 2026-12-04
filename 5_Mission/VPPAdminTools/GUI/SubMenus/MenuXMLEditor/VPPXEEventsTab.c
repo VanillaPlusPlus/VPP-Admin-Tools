@@ -534,6 +534,10 @@ class VPPXEEventsTab : ScriptedWidgetEventHandler
 	// left button edges, polled: a MapWidget does not pass its clicks on to the tab's handler
 	protected bool m_MouseWasDown;
 	protected bool m_MapPressed;
+	//FUBAR fix (map teleport): game time and screen point of the last SPAWNS map click (double-click detection)
+	protected int m_SpawnLastClickTime = -100000;
+	protected int m_SpawnLastClickX;
+	protected int m_SpawnLastClickY;
 	// hover tips: widget, title #key, text #key
 	protected ref array<Widget> m_TipWidgets;
 	protected ref array<string> m_TipTitles;
@@ -5334,6 +5338,30 @@ class VPPXEEventsTab : ScriptedWidgetEventHandler
 
 	protected void OnSpawnMapClicked(int mx, int my)
 	{
+		//FUBAR fix (map teleport): a double-click outside Add mode teleports to the marker under the cursor, else to the
+		//map point (like the MAP tab). In Add mode every click still adds a position and nothing teleports.
+		int clickNow = GetGame().GetTime();
+		int clickDX = mx - m_SpawnLastClickX;
+		int clickDY = my - m_SpawnLastClickY;
+		bool isDouble = clickNow - m_SpawnLastClickTime <= MenuXMLEditor.MAP_DOUBLE_CLICK_MS && clickDX * clickDX + clickDY * clickDY <= MenuXMLEditor.MAP_DOUBLE_CLICK_PX * MenuXMLEditor.MAP_DOUBLE_CLICK_PX;
+		m_SpawnLastClickTime = clickNow;
+		m_SpawnLastClickX = mx;
+		m_SpawnLastClickY = my;
+		if (isDouble && !(m_SpawnAddMode && CanEditSpawns()))
+		{
+			m_SpawnLastClickTime = -100000;
+			int tpLayer;
+			int tpIndex;
+			vector tpPos;
+			if (!m_SpawnRenderer.HitTest(mx, my, tpLayer, tpIndex, tpPos) || tpIndex < 0)
+			{
+				tpPos = m_SpawnMap.ScreenToMap(Vector(mx, my, 0));
+			}
+
+			m_Owner.TeleportSelfTo(tpPos);
+			return;
+		}
+
 		if (m_SpawnAddMode && CanEditSpawns())
 		{
 			vector cursor = m_SpawnMap.ScreenToMap(Vector(mx, my, 0));

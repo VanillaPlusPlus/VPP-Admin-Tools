@@ -66,6 +66,23 @@ class VPPDropDownMenu extends ScriptedWidgetEventHandler
 		return m_Content.Count() - 1;
 	}
 	
+	//FUBAR fix (large dropdowns): adds many entries with one layout update at the end. AddElement updates the
+	//container and root after every entry, which is fine for a few entries but repeats a full GridSpacer layout per
+	//entry for long lists (the XML Editor scope list holds every TYPES file: 1077 on our server).
+	void AddElements( array<string> texts )
+	{
+		for ( int i = 0; i < texts.Count(); i++ )
+		{
+			ButtonWidget element = ButtonWidget.Cast( GetGame().GetWorkspace().CreateWidgets(VPPATUIConstants.dropdown_element, m_ContentContainer ) );
+			TextWidget displayText = TextWidget.Cast(element.FindAnyWidget("displayText"));
+			displayText.SetText(texts[i]);
+			m_Content.Insert( element );
+		}
+
+		m_ContentContainer.Update();
+		m_Root.Update();
+	}
+
 	void RemoveElement( int index )
 	{
 		if( 0 < index && index < m_Content.Count() )
@@ -78,12 +95,13 @@ class VPPDropDownMenu extends ScriptedWidgetEventHandler
 
 	void RemoveAllElements()
 	{
+	    //FUBAR fix (large dropdowns): one layout update after all deletes instead of one per deleted entry
 	    for (int i = 0; i < m_Content.Count(); ++i)
 	    {
 	    		delete m_Content.Get( i );
-			m_ContentContainer.Update();
-			m_Root.Update();
 	    }
+	    m_ContentContainer.Update();
+	    m_Root.Update();
 	    m_Content	= new array<Widget>;
 	}
 	

@@ -14,7 +14,15 @@ class MenuXMLEditor extends AdminHudSubMenu
 	const static int TAB_BAR_H = 30;
 	//dropdown_prefab.layout lays entries out in a GridSpacer fixed at Rows 50; entries past that are never shown (rest reachable via c:/u:/v:/t: search)
 	const static int FILTER_DD_MAX_ROWS = 50;
+	//FUBAR fix (large dropdowns): the scope list ('All' + every TYPES file) is no longer capped at 50; dropdown_content in
+	//dropdown_prefab.layout is now a WrapSpacer (a GridSpacer stops at 100 cells whatever Rows says); FILTER_DD_MAX_ROWS stays 50 for the Show filter
+	const static int SCOPE_DD_MAX_ROWS = 10000;
 	const static int INDEX_RETRY_MAX = 2;
+	//FUBAR fix (index batching): minimum game time between two index commits while index replies are still arriving
+	const static int INDEX_FLUSH_MS = 1000;
+	//FUBAR fix (map teleport): a second map click within these limits of the previous one is a double-click
+	const static int MAP_DOUBLE_CLICK_MS = 400;
+	const static int MAP_DOUBLE_CLICK_PX = 6;
 	// TEMPORARY delivery trace (pairs with VPPXENet.NET_TRACE on the server); set false once confirmed.
 	const static bool NET_TRACE = false;
 
@@ -47,6 +55,8 @@ class MenuXMLEditor extends AdminHudSubMenu
 	protected string m_UnregSelected;
 	protected int m_DetailsReqId;
 	protected float m_TimeoutTimer;
+	//FUBAR fix (index batching): game time of the last FlushReadyIndex commit
+	protected int m_LastIndexFlush;
 	protected int m_LastReqActivity;
 
 	protected Widget m_Main;
@@ -301,6 +311,23 @@ class MenuXMLEditor extends AdminHudSubMenu
 	VPPXEClientModel GetModel()
 	{
 		return m_Model;
+	}
+
+	//FUBAR fix (map teleport): double-click teleport for the EVENTS tab's SPAWNS and GROUPS maps. Same RPC and
+	//permission as the MAP tab's double-click (VPPXEMapTab.DoTeleport): RemoteTeleportPlayers for "self", y 0.
+	//Returns false without the TELEPORT permission.
+	bool TeleportSelfTo(vector pos)
+	{
+		if (!HasPerm(VPPXEPerm.TELEPORT))
+		{
+			return false;
+		}
+
+		array<string> ids = new array<string>;
+		ids.Insert("self");
+		vector dest = Vector(pos[0], 0, pos[2]);
+		GetRPCManager().VSendRPC("RPC_TeleportManager", "RemoteTeleportPlayers", new Param3<ref array<string>, string, vector>(ids, "", dest), true, null);
+		return true;
 	}
 
 	bool HasPerm(int permBit)
@@ -1375,8 +1402,9 @@ class MenuXMLEditor extends AdminHudSubMenu
 
 	//---------------------------------------------------------------- scope and Show filter dropdowns
 
-	//'All' plus at most FILTER_DD_MAX_ROWS - 1 files (the dropdown GridSpacer shows 50 rows); the current scope is always
+	//'All' plus at most SCOPE_DD_MAX_ROWS - 1 files (dropdown_content is a WrapSpacer, no row limit); the current scope is always
 	//kept, and rows of files past the cap stay reachable through the merged 'All' scope
+	//FUBAR fix (large dropdowns): cap raised from FILTER_DD_MAX_ROWS (50) to SCOPE_DD_MAX_ROWS, entries added in bulk
 	protected void RebuildScopeDropdown()
 	{
 		array<string> keys = new array<string>();
@@ -1386,7 +1414,7 @@ class MenuXMLEditor extends AdminHudSubMenu
 		array<string> typesFiles = m_Model.GetTypesFiles();
 		for (int i = 0; i < typesFiles.Count(); i++)
 		{
-			if (keys.Count() >= FILTER_DD_MAX_ROWS)
+			if (keys.Count() >= SCOPE_DD_MAX_ROWS)
 			{
 				break;
 			}
@@ -1417,10 +1445,7 @@ class MenuXMLEditor extends AdminHudSubMenu
 		m_ScopeKeys = keys;
 		m_ScopeLabels = labels;
 		m_ScopeDD.RemoveAllElements();
-		for (int k = 0; k < m_ScopeLabels.Count(); k++)
-		{
-			m_ScopeDD.AddElement(m_ScopeLabels[k]);
-		}
+		m_ScopeDD.AddElements(m_ScopeLabels);
 
 		if (m_ScopeKeys.Find(m_Scope) < 0)
 		{
@@ -1936,6 +1961,10 @@ class MenuXMLEditor extends AdminHudSubMenu
 			return;
 		}
 
+		//FUBAR fix (index batching): commit queued index replies before the timeout check, so a reply that is
+		//complete but not yet committed is never counted as expired; runs while hidden too, like the timeouts
+		FlushReadyIndex();
+
 		m_TimeoutTimer += timeslice;
 		if (m_TimeoutTimer >= TIMEOUT_CHECK_INTERVAL)
 		{
@@ -2338,11 +2367,35 @@ class MenuXMLEditor extends AdminHudSubMenu
 		m_SpawnablesTab.OnSessionChanged();
 	}
 
+	//FUBAR fix (index batching): the chunk is only stored here. A complete reply is queued in the model and committed
+	//by FlushReadyIndex from OnUpdate, so N replies cost one RebuildIndex and one rail / tab refresh per flush instead
+	//of N of each (see VPPXEClientModel.AddIndexChunk).
 	protected void HandleIndexChunk(VPPXETypeIndexChunk chunk)
 	{
+		m_Model.AddIndexChunk(chunk);
+	}
+
+	//FUBAR fix (index batching): commits the queued index replies at most once per INDEX_FLUSH_MS while other index
+	//requests are still in flight, and at once when the queued replies are all that is left. The body below the
+	//commit is the old HandleIndexChunk body unchanged, now run once for all files of the batch.
+	protected void FlushReadyIndex()
+	{
+		if (!m_Model.HasReadyIndex())
+		{
+			return;
+		}
+
+		int now = GetGame().GetTime();
+		if (!m_Model.OnlyReadyIndexLeft() && now - m_LastIndexFlush < INDEX_FLUSH_MS)
+		{
+			return;
+		}
+
+		m_LastIndexFlush = now;
 		array<string> doneFiles = new array<string>();
 		array<int> doneRevs = new array<int>();
-		if (!m_Model.AddIndexChunk(chunk, doneFiles, doneRevs))
+		int committed = m_Model.CommitReadyIndex(doneFiles, doneRevs);
+		if (committed == 0)
 		{
 			return;
 		}
