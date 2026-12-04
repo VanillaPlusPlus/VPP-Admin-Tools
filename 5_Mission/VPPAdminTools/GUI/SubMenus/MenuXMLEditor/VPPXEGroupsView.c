@@ -200,6 +200,10 @@ class VPPXEGroupsView : Managed
 	// the tab owns this view
 	protected VPPXEEventsTab m_Tab;
 	protected MenuXMLEditor m_Owner;
+	//FUBAR fix (map teleport): game time and screen point of the last GROUPS map click (double-click detection)
+	protected int m_LastClickTime = -100000;
+	protected int m_LastClickX;
+	protected int m_LastClickY;
 
 	protected Widget m_View;
 	protected Widget m_MapArea;
@@ -2941,6 +2945,30 @@ class VPPXEGroupsView : Managed
 
 	protected void OnMapClicked(int mx, int my)
 	{
+		//FUBAR fix (map teleport): a double-click outside Add mode teleports to the child under the cursor, else to the
+		//map point (like the MAP tab). In Add mode every click still adds a child and nothing teleports.
+		int clickNow = GetGame().GetTime();
+		int clickDX = mx - m_LastClickX;
+		int clickDY = my - m_LastClickY;
+		bool isDouble = clickNow - m_LastClickTime <= MenuXMLEditor.MAP_DOUBLE_CLICK_MS && clickDX * clickDX + clickDY * clickDY <= MenuXMLEditor.MAP_DOUBLE_CLICK_PX * MenuXMLEditor.MAP_DOUBLE_CLICK_PX;
+		m_LastClickTime = clickNow;
+		m_LastClickX = mx;
+		m_LastClickY = my;
+		if (isDouble && !(m_AddMode && CanEdit() && SelectedWork() && HasAnchor()))
+		{
+			m_LastClickTime = -100000;
+			int tpLayer;
+			int tpIndex;
+			vector tpPos;
+			if (!m_Renderer.HitTest(mx, my, tpLayer, tpIndex, tpPos) || tpIndex < 0)
+			{
+				tpPos = m_Map.ScreenToMap(Vector(mx, my, 0));
+			}
+
+			m_Owner.TeleportSelfTo(tpPos);
+			return;
+		}
+
 		if (m_AddMode && CanEdit() && SelectedWork() && HasAnchor())
 		{
 			vector cursor = m_Map.ScreenToMap(Vector(mx, my, 0));
