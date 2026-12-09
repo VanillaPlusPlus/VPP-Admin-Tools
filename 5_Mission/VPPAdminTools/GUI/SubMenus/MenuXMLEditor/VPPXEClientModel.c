@@ -369,6 +369,8 @@ class VPPXEClientModel
 	protected ref map<string, ref array<ref VPPXETypeRow>> m_Rows;
 	protected ref map<string, int> m_RowsRev;
 	protected ref map<int, ref VPPXEIndexAssembly> m_Assemblies;
+	//FUBAR fix (index batching): ReqIds of complete replies waiting for CommitReadyIndex, in arrival order
+	protected ref array<int> m_ReadyReqs;
 	protected ref map<string, int> m_PendingReq;
 	protected ref map<string, int> m_PendingRev;
 	protected ref array<string> m_NameList;
@@ -401,6 +403,7 @@ class VPPXEClientModel
 		m_Rows = new map<string, ref array<ref VPPXETypeRow>>();
 		m_RowsRev = new map<string, int>();
 		m_Assemblies = new map<int, ref VPPXEIndexAssembly>();
+		m_ReadyReqs = new array<int>();
 		m_PendingReq = new map<string, int>();
 		m_PendingRev = new map<string, int>();
 		m_NameList = new array<string>();
@@ -886,9 +889,15 @@ class VPPXEClientModel
 		}
 	}
 
-	//stores the chunk; when the reply is complete, commits its rows per file (FileRevision included),
-	//rebuilds the merged rows and the rail order once and returns true with the completed files
-	bool AddIndexChunk(VPPXETypeIndexChunk chunk, array<string> outDoneFiles, array<int> outDoneRevs)
+	//FUBAR fix (index batching): AddIndexChunk no longer commits and rebuilds per reply. The first session asks one
+	//index per TYPES file (1077 on a large server), and the old code ran RebuildIndex (every row merged and sorted)
+	//plus the window's rail / tab refresh once per reply: about files x rows work inside the RPC handlers, which froze
+	//the client for minutes. A complete reply is now only queued (m_ReadyReqs); the window calls CommitReadyIndex at
+	//most once per MenuXMLEditor.INDEX_FLUSH_MS (or at once when nothing else is in flight), which commits every
+	//queued reply and runs RebuildIndex once. Until that commit the model keeps its previous, consistent state, so the
+	//weak row references in m_NameDefs / m_FileDefRow never point at rows of a replaced file.
+	//stores the chunk; returns true when this chunk completed its reply (the reply is queued for CommitReadyIndex)
+	bool AddIndexChunk(VPPXETypeIndexChunk chunk)
 	{
 		if (!chunk)
 		{
@@ -917,14 +926,70 @@ class VPPXEClientModel
 			return false;
 		}
 
-		CommitAssembly(pend, outDoneFiles, outDoneRevs);
-		DropIndexReq(pend.ReqId);
-		RebuildIndex();
+		//FUBAR fix (index batching): queue instead of CommitAssembly + DropIndexReq + RebuildIndex here
+		if (m_ReadyReqs.Find(pend.ReqId) >= 0)
+		{
+			return false;
+		}
+
+		m_ReadyReqs.Insert(pend.ReqId);
 		return true;
+	}
+
+	//FUBAR fix (index batching): true while complete replies wait for CommitReadyIndex
+	bool HasReadyIndex()
+	{
+		return m_ReadyReqs.Count() > 0;
+	}
+
+	//FUBAR fix (index batching): true when every index request still in flight is complete and only waits for the
+	//commit, so the window can commit at once instead of waiting for the next INDEX_FLUSH_MS slot
+	bool OnlyReadyIndexLeft()
+	{
+		for (int i = 0; i < m_Assemblies.Count(); i++)
+		{
+			if (m_ReadyReqs.Find(m_Assemblies.GetKey(i)) < 0)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	//FUBAR fix (index batching): commits every queued reply (rows and FileRevision per file, in arrival order),
+	//drops their requests and rebuilds the merged rows and the rail order once; returns the completed files. A queued
+	//reply whose request was dropped or replaced since (timeout, newer RequestIndex of the same file) is skipped, as
+	//its chunks would have been ignored before. Returns the number of replies committed.
+	int CommitReadyIndex(array<string> outDoneFiles, array<int> outDoneRevs)
+	{
+		int committed = 0;
+		for (int i = 0; i < m_ReadyReqs.Count(); i++)
+		{
+			VPPXEIndexAssembly pend = m_Assemblies.Get(m_ReadyReqs[i]);
+			if (!pend)
+			{
+				continue;
+			}
+
+			CommitAssembly(pend, outDoneFiles, outDoneRevs);
+			DropIndexReq(pend.ReqId);
+			committed++;
+		}
+
+		m_ReadyReqs.Clear();
+		if (committed > 0)
+		{
+			RebuildIndex();
+		}
+
+		return committed;
 	}
 
 	protected void CommitAssembly(VPPXEIndexAssembly pend, array<string> outDoneFiles, array<int> outDoneRevs)
 	{
+		//FUBAR fix (index batching): outDoneFiles now collects several replies; only this reply's entries are committed
+		int firstOwn = outDoneFiles.Count();
 		map<string, ref array<ref VPPXETypeRow>> fresh = new map<string, ref array<ref VPPXETypeRow>>();
 		for (int ci = 0; ci < pend.ChunkCount; ci++)
 		{
@@ -958,7 +1023,7 @@ class VPPXEClientModel
 			}
 		}
 
-		for (int fi = 0; fi < outDoneFiles.Count(); fi++)
+		for (int fi = firstOwn; fi < outDoneFiles.Count(); fi++)
 		{
 			string key = outDoneFiles[fi];
 			m_Rows.Set(key, fresh.Get(key));

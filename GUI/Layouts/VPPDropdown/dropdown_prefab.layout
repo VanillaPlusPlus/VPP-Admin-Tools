@@ -100,7 +100,7 @@ PanelWidgetClass dropdown_selector {
    "no focus" 0
    "Scrollbar V" 1
    {
-    GridSpacerWidgetClass dropdown_content {
+    WrapSpacerWidgetClass dropdown_content {
      visible 1
      clipchildren 0
      inheritalpha 0
@@ -114,8 +114,6 @@ PanelWidgetClass dropdown_selector {
      Padding 0
      Margin 0
      "Size To Content V" 1
-     Columns 1
-     Rows 50
     }
    }
   }
