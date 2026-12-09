@@ -26,7 +26,8 @@ class VPPVehicleUtils
 			return bike.GetFluidCapacity(fluid);
 		}
 
-		return vehicle.GetFluidCapacityScript(fluid);
+		int scriptCapacity = vehicle.GetFluidCapacityScript(fluid);
+		return scriptCapacity;
 	}
 
 	//Tops every fluid the vehicle has up to its capacity (a fluid it does not have reports capacity 0 and is skipped).
