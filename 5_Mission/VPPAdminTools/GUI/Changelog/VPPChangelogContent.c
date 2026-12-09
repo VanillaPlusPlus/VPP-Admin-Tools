@@ -25,6 +25,11 @@ class VPPChangelogContent : Managed
 {
 	void Build(VPPChangelogBuilder b)
 	{
+		b.Section("1.9.1", "2026-12-09");
+		b.Fixed("{orange}XML Editor{/}: the game froze while loading the types on servers with many types files. The files now load in batches.");
+		b.Fixed("Dropdown lists stopped at 50 entries. The XML Editor TYPES file list now shows every types file.");
+		b.Added("XML Editor EVENTS: double-click the SPAWNS or GROUPS map to teleport there, like on the MAP tab.");
+		b.Gap();
 		b.Section("1.9", "2026-11-18");
 		b.Changed("{orange}Weather Manager rebuilt{/}: every weather phenomenon in one place, with tabs for LIVE, PRESETS, SCHEDULE, SERVER DEFAULTS, TIME and HELP. Old weather and time presets are not carried over.");
 		b.Bullet("Three {orange}modes{/}: NATURAL (the map or cfgweather.xml decides), HOLD (the weather stays exactly as you set it) and DYNAMIC (random weather inside ranges you choose). The mode comes back after a restart.");
